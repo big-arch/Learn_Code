@@ -2,24 +2,26 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { AccountDialog } from './components/AccountDialog'
 import { AppShell } from './components/AppShell'
-import { GameLab } from './views/GameLab'
-import { Arena } from './components/Arena'
 import { CommandPalette } from './components/CommandPalette'
 import { CourseDialog } from './components/CourseDialog'
 import { ProgressProvider } from './state/ProgressContext'
 import { CoursesView } from './views/CoursesView'
-import { AdventureView } from './views/AdventureView'
 import { StudioHome } from './views/StudioHome'
 import { PythonView } from './views/PythonView'
-import { HandbookView } from './views/HandbookView'
-import { MapView } from './views/MapView'
-import { ProgressView } from './views/ProgressView'
 import { PracticeView } from './views/PracticeView'
 import type { PracticeTrack } from './lib/practice'
 import type { Course, LanguageId, ViewId } from './types'
+const GameLab=lazy(()=>import('./views/GameLab').then(m=>({default:m.GameLab})))
+const AdventureView=lazy(()=>import('./views/AdventureView').then(m=>({default:m.AdventureView})))
+const Arena=lazy(()=>import('./components/Arena').then(m=>({default:m.Arena})))
+const MapView=lazy(()=>import('./views/MapView').then(m=>({default:m.MapView})))
+const HandbookView=lazy(()=>import('./views/HandbookView').then(m=>({default:m.HandbookView})))
+const ProgressView=lazy(()=>import('./views/ProgressView').then(m=>({default:m.ProgressView})))
 const GreenhouseView=lazy(()=>import('./views/GreenhouseView').then(module=>({default:module.GreenhouseView})))
+const PracticeExpedition=lazy(()=>import('./components/PracticeExpedition').then(module=>({default:module.PracticeExpedition})))
 
 const titles: Record<ViewId, string> = {
+  expedition:'Орбитальная почта — КОД:АРЕНА',
   greenhouse:'Умная теплица: условия Python — КОД:АРЕНА',
   practice: 'Практикум: Python, HTML и CSS — КОД:АРЕНА',
   games: 'Игровая мастерская — КОД:АРЕНА',
@@ -39,6 +41,9 @@ function AppContent() {
   const [detailCourse, setDetailCourse] = useState<Course | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [pythonStart, setPythonStart] = useState<number | null>(null)
+  const [pythonLesson,setPythonLesson]=useState<number|null>(null)
+  const [lessonRequest,setLessonRequest]=useState(0)
+  const [orbitStart,setOrbitStart]=useState<number|null>(null)
   const [practiceTrack, setPracticeTrack] = useState<PracticeTrack>('python')
   const [greenStart,setGreenStart]=useState({index:0,review:false})
   const [toast, setToast] = useState('')
@@ -70,6 +75,9 @@ function AppContent() {
   }, [])
 
   const navigate = useCallback((nextView: ViewId) => {
+    if (nextView !== 'python') {setPythonLesson(null);setPythonStart(null)}
+    if (nextView !== 'greenhouse') setGreenStart({index:0,review:false})
+    if (nextView !== 'expedition') setOrbitStart(null)
     setView(nextView)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
@@ -78,26 +86,31 @@ function AppContent() {
     setActiveCourseId(id)
     setDetailCourse(null)
     setPythonStart(null)
+    setPythonLesson(null)
+    setOrbitStart(null)
     setView(id === 'python' ? 'python' : 'arena')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
 
   return (
     <AppShell view={view} onNavigate={navigate} onOpenPalette={() => setPaletteOpen(true)}>
-      {view === 'home' && <StudioHome onGreenhouse={(index=0,review=false)=>{setGreenStart({index,review});navigate('greenhouse')}} onNavigate={navigate} onPython={(chapter) => { setPythonStart(chapter ?? null); navigate('python') }} />}
+      <Suspense fallback={<div className="loading-screen" role="status">Открываем раздел…</div>}>
+      {view === 'home' && <StudioHome onGreenhouse={(index=0,review=false)=>{setGreenStart({index,review});navigate('greenhouse')}} onNavigate={navigate} onPython={(lesson) => {setPythonStart(null); setPythonLesson(lesson ?? null); navigate('python') }} onExpedition={i=>{setOrbitStart(i??null);navigate('expedition')}} onStartMission={startMission} onPractice={track=>{setPracticeTrack(track);navigate('practice')}} />}
+      {view === 'expedition' && <Suspense fallback={<div className="loading-screen" role="status">Загружаем орбитальную почту…</div>}><PracticeExpedition startLesson={orbitStart} onBack={()=>navigate('home')}/></Suspense>}
       {view === 'adventure' && <AdventureView onCourse={() => { setPythonStart(null); navigate('python') }} />}
-      {view === 'python' && <PythonView key={String(pythonStart)} startChapter={pythonStart} onGreenhouse={()=>{setGreenStart({index:0,review:false});navigate('greenhouse')}} onAdventure={()=>navigate('adventure')} onPractice={() => { setPracticeTrack('python'); navigate('practice') }} />}
+      {view === 'python' && <PythonView key={String(pythonStart)+'-'+String(pythonLesson)+'-'+lessonRequest} onExpedition={()=>navigate('expedition')} startLesson={pythonLesson} startChapter={pythonStart} onGreenhouse={()=>{setGreenStart({index:0,review:false});navigate('greenhouse')}} onAdventure={()=>navigate('adventure')} onPractice={() => { setPracticeTrack('python'); navigate('practice') }} />}
       {view === 'greenhouse' && <Suspense fallback={<div className="loading-screen" role="status">Открываем теплицу…</div>}><GreenhouseView start={greenStart.index} review={greenStart.review} onHome={()=>navigate('home')} onPython={()=>{setPythonStart(1);navigate('python')}}/></Suspense>}
       {view === 'practice' && <PracticeView key={practiceTrack} startTrack={practiceTrack} onPython={chapter => { setPythonStart(chapter); navigate('python') }} />}
-      {view === 'courses' && <CoursesView onOpenCourse={setDetailCourse} onStartMission={startMission} onPractice={track => { setPracticeTrack(track); navigate('practice') }} />}
+      {view === 'courses' && <CoursesView onNavigate={navigate} onOpenCourse={setDetailCourse} onStartMission={startMission} onPractice={track => { setPracticeTrack(track); navigate('practice') }} />}
       {view === 'map' && <MapView onStartMission={startMission} />}
       {view === 'games' && <GameLab />}
       {view === 'arena' && <Arena key={activeCourseId} courseId={activeCourseId} onCourseChange={setActiveCourseId} onNotify={notify} />}
-      {view === 'progress' && <ProgressView onGreenhouse={(index,review)=>{setGreenStart({index,review});navigate('greenhouse')}} onStartMission={startMission} onGames={() => navigate('games')} onPractice={() => navigate('practice')} />}
+      {view === 'progress' && <ProgressView onExpedition={()=>navigate('expedition')} onGreenhouse={(index,review)=>{setGreenStart({index,review});navigate('greenhouse')}} onStartMission={startMission} onGames={() => navigate('games')} onPractice={() => navigate('practice')} />}
       {view === 'research' && <HandbookView onPython={() => { setPythonStart(null); navigate('python') }} />}
+      </Suspense>
       <AccountDialog />
       <CourseDialog course={detailCourse} onClose={() => setDetailCourse(null)} onStart={() => detailCourse && startMission(detailCourse.id)} />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onNavigate={navigate} onStartMission={startMission} />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onNavigate={navigate} onStartMission={startMission} onLesson={i=>{setLessonRequest(n=>n+1);setPythonStart(null);setPythonLesson(i);navigate('python')}} />
       <div className={`toast ${toast ? 'visible' : ''}`} role="status" aria-live="polite" aria-atomic="true">
         {toast && <><CheckCircle2 size={19} aria-hidden="true" /><span>{toast}</span></>}
       </div>

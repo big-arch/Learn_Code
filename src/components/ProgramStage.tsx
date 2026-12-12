@@ -12,7 +12,7 @@ function Workshop({step,source,playing,success,motion}:{step?:PythonStep;source:
     const el=host.current;if(!el)return
     let renderer:THREE.WebGLRenderer
     try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch{queueMicrotask(()=>setFailed(true));return}
-    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap
     renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;el.appendChild(renderer.domElement)
     renderer.domElement.setAttribute('aria-hidden','true')
     const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-5,5,3.1,-3.1,.1,80)

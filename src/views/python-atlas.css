@@ -1,0 +1,276 @@
+.py-atlas {
+  --py-gold: #ffdc83;
+  --py-paper: #f5f2ea;
+  --py-line: #323236;
+  --py-faint: #b2b2bd;
+  --py-mint: #97ebc2;
+  color: #f6f5f2;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+.py-atlas .py-overview {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(215px, 22vw, 310px) auto;
+  align-items: center;
+  column-gap: clamp(22px, 3vw, 58px);
+  padding: 2px 0 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--py-line);
+}
+.py-atlas .py-title { display:flex; align-items:center; gap:20px; min-width:0 }
+.py-atlas .py-title img {
+  flex:none; width:100px; height:78px; border-radius:16px;
+  object-fit:cover; background:#282830;
+}
+.py-atlas .py-title h1 { font:800 clamp(34px,3.2vw,48px)/1.14 var(--font-body); letter-spacing:-.04em; }
+.py-atlas .py-title p { margin-top:6px; font-size:15px; line-height:1.55; color:var(--py-faint); }
+.py-progress > div:first-child { display:flex; gap:8px; justify-content:space-between; align-items:baseline; font-size:14px; color:var(--py-faint) }
+.py-progress strong { color:#f5f3ef; font:600 14px var(--font-mono); }
+.py-track { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; margin-top:11px; }
+.py-track i { height:10px; border-radius:3px; background:#37373e; }
+.py-track i.current { background:var(--py-gold); }
+.py-track i.finished { background:var(--py-mint); }
+.py-atlas .py-extras {
+  display:flex; align-items:center;
+  gap:10px; padding:10px 18px; min-height:46px; cursor:pointer;
+  border-radius:99px; border:1px solid #414144; list-style:none;
+  background:#1c1c20; color:#f5f4f2; font-size:15px; font-weight:650;
+}
+.py-atlas .syllabus > summary::-webkit-details-marker { display:none; }
+.py-extras svg:first-child { color:var(--py-gold); }
+.py-extras[aria-expanded=true] svg:last-child,.py-atlas .syllabus[open] > summary svg:last-child { transform:rotate(180deg); }
+.py-atlas .py-extras:hover { background:#29292e; border-color:#696970; }
+.py-bonus-list { grid-column:1/-1; min-width:0; margin-top:24px; }
+.py-bonus-list > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.py-bonus-list > div > button {
+  display:flex; gap:14px; align-items:center; padding:16px 18px; font-size:14px; line-height:1.55;
+  text-align:left; color:#c6c6d0; background:#19191e; border:1px solid #3e3e46; border-radius:16px;
+}
+.py-bonus-list button svg { flex:none; color:var(--py-gold); }
+.py-bonus-list button svg:last-child { margin-left:auto; }
+.py-bonus-list button strong { display:block; font-size:17px; color:white; }
+.py-bonus-list > div > button:hover { background:#242429; border-color:var(--py-gold); }
+.py-bonus-list .video-course-sources { margin:12px 0 0; border-color:#3e3e46; background:#19191e; }
+
+.py-atlas .python-layout {
+  display:grid;
+  grid-template-columns:clamp(242px,20vw,296px) minmax(0,1fr);
+  gap:clamp(22px,3.1vw,48px);
+  align-items:start;
+}
+.py-atlas .syllabus {
+  position:sticky; top:94px;
+  max-height:max(200px,calc(100dvh - 172px)); overflow:auto;
+  border:1px solid #303034; border-radius:20px;
+  padding:0 12px 12px; color:#efefef; background:#161618;
+  overscroll-behavior:contain; scrollbar-color:#55555d transparent; scrollbar-width:thin;
+}
+.py-atlas .syllabus > summary {
+  position:sticky; z-index:1; top:0;
+  gap:10px; padding:17px 7px; margin-bottom:0; background:#161618;
+  color:#fff; font-size:16px; letter-spacing:-.02em;
+}
+.py-atlas .syllabus > summary svg:last-child { margin-left:auto; color:var(--py-faint); }
+.py-atlas .syllabus:not([open]) { padding-bottom:0; }
+.py-atlas .syllabus section { margin-bottom:16px; padding-top:14px; border-top:1px solid #303035; }
+.py-atlas .syllabus section:last-child { margin-bottom:0; }
+.py-atlas .syllabus h2 { color:#f0ede9; margin:0 7px 9px; line-height:1.5; font-size:15px; }
+.py-atlas .syllabus h2 > span { color:var(--py-gold); font:500 12px var(--font-mono); }
+.py-atlas .syllabus button { color:#b9b9c3; border-radius:11px; margin-top:4px; line-height:1.45; padding:10px; min-height:44px; font-size:14px; }
+.py-atlas .syllabus button:not(.is-complete):not(.active):hover { background:#28282f; color:white; }
+.py-atlas .syllabus button.active:not(.is-complete) { background:#3c3424; border-color:#74613a; color:#ffe2a1; font-weight:700; }
+.py-atlas .syllabus button > span:first-child { min-width:20px; }
+.py-atlas .python-workspace { container: python-workspace / inline-size; scroll-margin-top:96px; }
+.py-atlas .python-workspace:focus { outline:0; }
+.py-meta { display:flex; gap:8px 12px; flex-wrap:wrap; align-items:center; font:500 13px/1.4 var(--font-mono); color:var(--py-faint); }
+.py-meta > span:first-child { color:var(--py-gold); }
+.py-meta > span + span::before { content:'·'; margin-right:12px; color:#87868e; }
+.py-meta strong { display:inline-flex; align-items:center; gap:6px; color:var(--py-mint); font-weight:600; }
+.py-atlas .lesson-header { display:flex; align-items:center; justify-content:space-between; gap:28px; margin-bottom:20px; }
+.py-atlas .lesson-header h2 { margin:10px 0 5px; font-size:clamp(28px,2.45vw,40px); letter-spacing:-.035em; line-height:1.22; overflow-wrap:anywhere; }
+.py-atlas .lesson-header p { margin:0; font-size:17px; color:#c7c6ce; line-height:1.55; }
+.py-chapter-art { position:relative; flex:none; margin:0 14px 0 0; width:136px; aspect-ratio:250/162; }
+.py-chapter-art::before,.py-chapter-art::after,.py-chapter-art img {
+  position:absolute; inset:0; width:100%; height:100%; border-radius:14px;
+  border:1px solid #ffffff35; box-shadow:0 5px 14px #09090b66;
+}
+.py-chapter-art::before { content:''; background:#27272e; transform:rotate(7deg) translateX(10px); }
+.py-chapter-art::after { content:''; background:#413947; transform:rotate(2deg) translateX(5px); }
+.py-chapter-art img { z-index:1; object-fit:cover; transform:rotate(-4deg); }
+.py-atlas .lesson-step-tabs {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+  padding:5px; margin:0 0 18px; border-radius:36px;
+  background:#19191d; border:1px solid #313136;
+}
+.py-atlas .lesson-step-tabs button {
+  min-width:0; min-height:48px; flex-wrap:nowrap; line-height:1.3;
+  color:#c6c6cf; border:0; border-radius:28px; background:transparent; font-size:15px; font-weight:650;
+}
+.py-atlas .lesson-step-tabs button > span { display:inline; color:#a5a4af; font-size:12px; font-weight:500; }
+.py-atlas .lesson-step-tabs button[aria-selected=false]:hover { background:#303036; color:white; }
+.py-atlas .lesson-step-tabs button[aria-selected=true] { color:#181818; background:#f6f4ee; }
+.py-atlas .lesson-step-tabs button[aria-selected=true] > span { color:#66636b; }
+.py-atlas .lesson-step-tabs button .py-tab-check { color:var(--py-mint); }
+.py-atlas .lesson-step-tabs button[aria-selected=true] .py-tab-check { color:#197644; }
+.py-atlas .lesson-step-tabs button svg { flex:none; }
+
+.py-atlas .theory-panel,.py-atlas .quiz-panel {
+  padding:clamp(22px,2.2vw,36px); border-radius:24px; border:0;
+  color:#25272a; background:var(--py-paper); overflow-wrap:anywhere;
+}
+.py-reading-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; align-content:start; column-gap:32px; }
+.py-atlas .theory-copy h3,.py-atlas .book-walkthrough h3,.py-atlas .quiz-panel h3 {
+  color:#1d1d22; font-size:clamp(23px,1.85vw,29px); letter-spacing:-.035em; line-height:1.28;
+}
+.py-atlas .theory-copy > p,.py-atlas .py-details p { max-width:70ch; font-size:18px; line-height:1.75; margin:0 0 18px; }
+.py-atlas .theory-copy .py-goal {
+  margin:20px 0; padding:15px 18px; border-radius:15px; background:#e4e9da; color:#223c31;
+  font-size:18px; line-height:1.6;
+}
+.py-atlas .py-goal strong { display:block; margin-bottom:4px; font-size:15px; color:#305644; }
+.py-experiment { grid-column:2; grid-row:1/3; overflow:hidden; min-width:0; border-radius:18px; background:#17171d; color:#eeeef3; }
+.py-experiment header {
+  display:flex; justify-content:space-between; align-items:center; gap:10px; background:#26262d;
+  padding:15px 18px; color:#eeeef3; font:600 14px var(--font-body);
+}
+.py-experiment header > span:first-child { display:flex; align-items:center; gap:11px; }
+.py-experiment header > span:last-child { font:500 13px var(--font-mono); color:var(--py-faint); }
+.py-signal { display:inline-flex; gap:3px; height:18px; align-items:center; }
+.py-signal i { display:block; width:3px; height:8px; border-radius:3px; background:var(--py-gold); }
+.py-signal i:nth-child(2) { height:17px; }
+.py-experiment pre { margin:0; font:500 15px/1.8 var(--font-mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.py-experiment .py-source { padding:18px 0; color:#ffe3a6; }
+.py-source code { font:inherit; }
+.py-source code > span { display:grid; grid-template-columns:30px minmax(0,1fr); padding:0 16px; }
+.py-source code > span > span:first-child { color:#9696a5; font-size:12px; line-height:27px; user-select:none; }
+.py-source .py-comment { color:#b5b5c3; }
+.py-source .py-line-changed { background:#37342d; color:#fff1c7; }
+.py-output { padding:14px 18px 16px; background:#1b2b28; color:#caf6de; }
+.py-output strong { display:block; margin-bottom:4px; color:var(--py-mint); font-size:13px; }
+.py-output pre { font-size:16px; }
+.py-atlas .py-probe { margin:0; padding:18px; border-top:0; }
+.py-atlas .py-probe p { font-size:16px; line-height:1.65; margin:0; }
+.py-atlas .py-probe .py-guard { margin-top:8px; font-size:14px; color:#d4d3dc; }
+.py-run {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px;
+  background:var(--py-gold); border:0; border-radius:24px; color:#1b1814;
+  padding:11px 17px; margin-top:16px; font-weight:800; font-size:15px; line-height:1.4;
+}
+.py-run:hover { background:#ffe6a7; }
+.py-atlas .py-probe details { margin:6px 0 -5px; }
+.py-atlas .py-probe summary { color:var(--py-mint); font-size:14px; line-height:1.55; }
+.py-atlas .py-probe details p { margin-bottom:6px; color:#d9d8e2; }
+.py-atlas .py-probe p[role=alert] { color:#ffc3b3; margin-top:12px; }
+.py-atlas .book-walkthrough { margin:22px 0 28px; padding-top:26px; border-top:1px solid #cac8bf; }
+.py-atlas .book-walkthrough ol { padding-left:22px; }
+.py-atlas .book-walkthrough li::marker { font:600 15px var(--font-mono); color:#3b6153; }
+.py-atlas .book-walkthrough .button,.py-atlas .theory-panel > .button,.py-atlas .quiz-panel > .button {
+  min-height:48px; padding-inline:20px; font-size:15px; border-radius:26px; box-shadow:none;
+}
+.py-atlas .book-walkthrough .button,.py-atlas .theory-panel > .button,.py-atlas .quiz-panel .button.primary { background:#252629; color:#fff; border:0; }
+.py-atlas .book-walkthrough .button:hover,.py-atlas .theory-panel > .button:hover,.py-atlas .quiz-panel .button.primary:hover { background:#3b3b43; }
+.py-atlas .theory-panel :is(button,summary,a):focus-visible,.py-atlas .quiz-panel :is(button,input):focus-visible { outline:3px solid #1c674c; outline-offset:3px; }
+.py-atlas .py-probe :is(button,summary):focus-visible { outline-color:#ffe6a7; }
+.py-atlas .quiz-panel .reading-label { color:#75552b; font-size:12px; }
+.py-atlas .quiz-options label { background:#fffcf6; border-color:#d1d0c9; border-radius:14px; }
+.py-atlas .quiz-options label:hover { border-color:#8a887f; }
+.py-atlas .quiz-options label.selected { border-color:#356455; background:#e1ebdf; }
+.py-atlas .quiz-options input { width:18px; height:18px; flex:none; accent-color:#295843; }
+.py-atlas .quiz-options label > span { font-size:14px; color:#66645d; }
+.py-atlas .practice-task { border-color:#37373e; background:#1d1d22; border-radius:18px; }
+.py-atlas .practice-task .reading-label { color:var(--py-gold); }
+.py-atlas .python-console,.py-atlas .code-editor { border-color:#3d3d48; background:#14151b; }
+.py-atlas .python-console > div,.py-atlas .editor-toolbar,.py-atlas .editor-footer { background:#22232b; }
+.py-atlas .editor-body textarea { color:#fde9bb; }
+.py-atlas .line-numbers { color:#999dab; }
+.py-atlas .lesson-navigation small { line-height:1.5; color:#b1b1be; }
+.py-atlas .lesson-finish > p { color:#c8e5d6; }
+.py-atlas .lesson-finish > p svg { flex:none; color:var(--py-gold); }
+.py-atlas .lesson-finish:has(svg) { padding:16px 20px; background:#18362b; border-radius:16px; }
+
+@container python-workspace (max-width:820px) {
+  .py-chapter-art { width:102px; }
+  .py-atlas .py-reading-layout { grid-template-columns:minmax(0,1fr); }
+  .py-atlas .py-experiment { grid-area:auto; margin-bottom:22px; }
+  .py-atlas .python-lab-grid { grid-template-columns:minmax(0,1fr); }
+}
+@container python-workspace (max-width:630px) {
+  .py-chapter-art { display:none; }
+  .py-atlas .lesson-step-tabs button { font-size:14px; gap:6px; }
+  .py-atlas .lesson-step-tabs button > span { display:none; }
+}
+@container python-workspace (max-width:500px) {
+  .py-atlas .lesson-step-tabs { border-radius:20px; padding:4px; gap:2px; }
+  .py-atlas .lesson-step-tabs button { flex-direction:column; font-size:13px; gap:5px; padding:8px 4px; border-radius:16px; }
+  .py-atlas .theory-panel,.py-atlas .quiz-panel { padding:20px 16px; border-radius:19px; }
+  .py-atlas .theory-copy > p,.py-atlas .py-details p { font-size:17px; line-height:1.7; }
+  .py-atlas .py-experiment { margin-inline:-5px; }
+  .py-atlas .py-probe,.py-atlas .py-output,.py-experiment header { padding:15px; }
+  .py-atlas .py-source code > span { grid-template-columns:24px minmax(0,1fr); padding:0 12px; }
+  .py-atlas .py-source,.py-atlas .py-output pre { font-size:14px; }
+  .py-atlas .py-source code > span > span:first-child { line-height:25px; }
+  .py-atlas .py-run { font-size:14px; }
+  .py-atlas .py-meta { font-size:12px; gap:7px; }
+  .py-atlas .py-meta > span + span::before { margin-right:7px; }
+  .py-atlas .lesson-help { flex-wrap:wrap; }
+  .py-atlas .practice-task { padding:18px 16px; }
+}
+@media (max-width:1100px) {
+  .py-atlas .py-title img { width:76px; height:68px; }
+  .py-atlas .py-title p { font-size:14px; }
+}
+@media (max-width:960px) {
+  .py-atlas .python-layout { grid-template-columns:minmax(0,1fr); gap:22px; }
+  .py-atlas .syllabus { position:static; max-height:40dvh; border-radius:16px; }
+  .py-atlas .syllabus > summary { padding:14px 6px; font-size:15px; }
+  .py-atlas .py-overview { grid-template-columns:minmax(0,1fr) auto; row-gap:16px; margin-bottom:16px; padding-bottom:15px; }
+  .py-atlas .py-progress { grid-column:1/-1; grid-row:2; }
+  .py-atlas .py-extras { grid-column:2; grid-row:1; }
+  .py-atlas .py-bonus-list { margin:0; }
+  .py-bonus-list > div { grid-template-columns:1fr; }
+  .py-atlas .py-track { margin-top:7px; }
+  .py-atlas .py-track i { height:6px; }
+}
+@media (max-width:660px) {
+  .py-atlas .py-overview { grid-template-columns:minmax(0,1fr) auto; column-gap:12px; border-bottom:0; padding-bottom:0; }
+  .py-atlas .py-title { grid-column:1/-1; gap:14px; }
+  .py-atlas .py-title img { width:64px; height:60px; border-radius:13px; }
+  .py-atlas .py-title h1 { font-size:30px; }
+  .py-atlas .py-title p { font-size:13px; margin-top:3px; }
+  .py-atlas .py-progress { grid-column:1; min-width:0; }
+  .py-atlas .py-progress > div:first-child { font-size:13px; gap:4px; }
+  .py-atlas .py-progress strong { font-size:12px; white-space:nowrap; }
+  .py-atlas .py-track { gap:2px; }
+  .py-atlas .py-extras { grid-row:2; min-height:44px; padding:10px 12px; gap:7px; font-size:13px; }
+  .py-atlas .lesson-header { margin-bottom:16px; }
+  .py-atlas .lesson-header p { font-size:16px; }
+}
+@media (max-width:380px) {
+  .py-atlas .py-title img { display:none; }
+  .py-atlas .py-extras > svg:first-child { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .app-shell[data-motion=on] .py-atlas :is(.lesson-step-tabs button, .py-run, .quiz-options label, .py-extras, .py-bonus-list button) {
+    transition:background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .app-shell[data-motion=on] .py-atlas :is(.py-extras, .syllabus > summary) svg:last-child { transition:transform .25s ease; }
+  .app-shell[data-motion=on] .py-atlas :is(.py-bonus-list,.py-experiment .py-output pre,.py-probe details[open] p,.py-source .py-line-changed) { animation:py-example-reveal .3s ease-out both; }
+  .app-shell[data-motion=on] .py-atlas .python-workspace > [role=tabpanel] { animation:py-panel-reveal .25s ease-out both; }
+  .app-shell[data-motion=on] .py-atlas .py-run:hover { transform:translateY(-2px); }
+  .app-shell[data-motion=on] .py-atlas .py-run:active { transform:scale(.97); }
+  .app-shell[data-motion=on] .py-atlas :is(.py-meta strong, .py-tab-check, .lesson-finish svg, .syllabus button.is-complete svg) { animation:py-award .42s cubic-bezier(.2,.8,.2,1.3) both; }
+  .app-shell[data-motion=on] .py-atlas .py-track i.finished { animation:py-progress .35s ease-out both; }
+  .app-shell[data-motion=on] .py-chapter-art { animation:py-chapter .4s cubic-bezier(.2,.8,.2,1.2); }
+  .app-shell[data-motion=on] .py-chapter-art img { transition:transform .3s ease; }
+  .app-shell[data-motion=on] .py-chapter-art:hover img { transform:translate(-10px,-3px) rotate(-8deg); }
+  .app-shell[data-motion=on] .py-experiment:is(:hover,:focus-within) .py-signal i { animation:py-signal .55s ease-in-out 3 alternate; }
+  .app-shell[data-motion=on] .py-experiment:is(:hover,:focus-within) .py-signal i:nth-child(2) { animation-delay:.14s; }
+  .app-shell[data-motion=on] .py-experiment:is(:hover,:focus-within) .py-signal i:last-child { animation-delay:.28s; }
+}
+@keyframes py-signal { to { transform:scaleY(.4); } }
+@keyframes py-chapter { from { opacity:.2; transform:perspective(440px) rotateY(48deg) translateX(14px); } }
+@keyframes py-example-reveal { from { opacity:.4; transform:translateY(5px); } }
+@keyframes py-panel-reveal { from { opacity:.7; translate:0 7px; } }
+@keyframes py-progress { from { transform:scaleY(.4); } }
+@keyframes py-award { from { opacity:.15; transform:scale(.45) rotate(-12deg); } }

@@ -2,7 +2,7 @@ import type { LearningEvent } from '../shared/learning.mjs'
 export type { LearningEvent } from '../shared/learning.mjs'
 export type LanguageId = 'python' | 'csharp' | 'go' | 'javascript' | 'html' | 'css'
 
-export type ViewId = 'home' | 'courses' | 'map' | 'arena' | 'progress' | 'research' | 'python' | 'adventure' | 'games' | 'practice' | 'greenhouse'
+export type ViewId = 'home' | 'courses' | 'map' | 'arena' | 'progress' | 'research' | 'python' | 'adventure' | 'games' | 'practice' | 'greenhouse' | 'expedition'
 
 export type Direction = 'right' | 'left' | 'up' | 'down'
 

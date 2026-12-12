@@ -29,6 +29,7 @@ const practiceLessons = JSON.parse(readFileSync(resolve(root, 'src/data/practice
 missionIds.push(...practiceLessons.map(l => l.id))
 const greenhouse=JSON.parse(readFileSync(resolve(root,'src/data/greenhouse.json'),'utf8'))
 missionIds.push(...greenhouse.flatMap(l=>[l.id,l.id+'-review']))
+missionIds.push(...Array.from({length:6},(_,index)=>'orbit-v1-0'+(index+1)))
 const record = (v, limit) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= missionIds.length && Object.entries(v).every(([k,s]) => missionIds.includes(k) && typeof s === 'string' && s.length <= limit)
 export function validState(s) {
   return Boolean(s && typeof s === 'object' && s.version === 1 &&

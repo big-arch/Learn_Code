@@ -1,6 +1,7 @@
 import type { ProgressState } from '../types'
 import { allMissions } from '../data/lessons'
 import { pythonProgressItems } from '../data/pythonCourse'
+import { expeditionLessons } from '../data/expedition'
 import { islandProgressItems } from '../data/adventure'
 import videoData from '../data/python-video.json'
 import labLevels from '../data/game-lab.json'
@@ -8,7 +9,7 @@ import mechanismMissions from '../data/mechanism-missions.json'
 import practiceLessons from '../data/practice-lessons.json'
 import greenhouse from '../data/greenhouse.json'
 import { normalizeEvidence } from '../../shared/learning.mjs'
-const progressItems = [...allMissions, ...pythonProgressItems, ...islandProgressItems, ...labLevels, ...mechanismMissions, ...practiceLessons, ...greenhouse]
+const progressItems = [...allMissions, ...pythonProgressItems, ...islandProgressItems, ...labLevels, ...mechanismMissions, ...practiceLessons, ...greenhouse, ...expeditionLessons]
 
 export const STORAGE_KEY = 'code-arena-progress-v1'
 

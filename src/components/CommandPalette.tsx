@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { courses } from '../data/courses'
+import { pythonLessons } from '../data/pythonCourse'
 import type { LanguageId, ViewId } from '../types'
 
 interface CommandPaletteProps {
@@ -8,9 +9,11 @@ interface CommandPaletteProps {
   onClose: () => void
   onNavigate: (view: ViewId) => void
   onStartMission: (id: LanguageId) => void
+  onLesson: (index: number) => void
 }
 
 const views: { id: ViewId; label: string }[] = [
+  { id: 'expedition', label: 'Орбитальная почта — 6 игровых уроков Python' },
   { id: 'greenhouse', label: 'Умная теплица — условия Python, логика и повторение' },
   { id: 'practice', label: 'Практикум — проекты Python, HTML и CSS' },
   { id: 'adventure', label: 'Приключение — Остров Тихой бухты' },
@@ -24,7 +27,7 @@ const views: { id: ViewId; label: string }[] = [
   { id: 'python', label: 'Полный начальный курс Python' },
 ]
 
-export function CommandPalette({ open, onClose, onNavigate, onStartMission }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, onNavigate, onStartMission, onLesson }: CommandPaletteProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
 
@@ -38,6 +41,7 @@ export function CommandPalette({ open, onClose, onNavigate, onStartMission }: Co
   const normalized = query.toLowerCase().trim()
   const matchingCourses = courses.filter((course) => `${course.name} ${course.tagline}`.toLowerCase().includes(normalized))
   const matchingViews = views.filter((view) => view.label.toLowerCase().includes(normalized))
+  const lessons = normalized ? pythonLessons.map((lesson,i)=>({...lesson,i})).filter(l=>(l.title+' '+l.story+' '+l.task).toLowerCase().includes(normalized)) : []
 
   return (
     <dialog ref={ref} className="command-dialog" aria-labelledby="command-title" onClose={onClose}>
@@ -51,6 +55,8 @@ export function CommandPalette({ open, onClose, onNavigate, onStartMission }: Co
         <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Python, арена, прогресс..." />
       </label>
       <div className="command-results">
+        {lessons.length>0&&<span className="result-caption">УРОКИ PYTHON</span>}
+        {lessons.map(l=><button key={l.id} type="button" onClick={()=>{onLesson(l.i);onClose()}}><span>{l.i+1}. {l.title}</span><ArrowRight size={16}/></button>)}
         {matchingViews.length > 0 && <span className="result-caption">РАЗДЕЛЫ</span>}
         {matchingViews.map((view) => (
           <button type="button" key={view.id} onClick={() => { onNavigate(view.id); onClose() }}>
@@ -63,7 +69,7 @@ export function CommandPalette({ open, onClose, onNavigate, onStartMission }: Co
             <span><i style={{ background: course.color }} />{course.name}<small>{course.mission.title}</small></span><ArrowRight size={16} aria-hidden="true" />
           </button>
         ))}
-        {matchingViews.length === 0 && matchingCourses.length === 0 && <p className="empty-state">Ничего не найдено. Попробуй «Python» или «Арена».</p>}
+        {matchingViews.length === 0 && matchingCourses.length === 0 && !lessons.length && <p className="empty-state">Ничего не найдено. Попробуй «Python» или «Арена».</p>}
       </div>
       <div className="command-hint"><kbd>Esc</kbd> закрыть <span>Все маршруты бесплатны</span></div>
     </dialog>

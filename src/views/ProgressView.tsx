@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { BookOpen, Award, BarChart3, Check, Code2, Flame, Gamepad2, Pause, Play, RotateCcw, Settings2, ShieldCheck, Sparkles, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react'
+import { Award, BarChart3, Check, Code2, Flame, Gamepad2, Pause, Play, RotateCcw, Settings2, ShieldCheck, Sparkles, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react'
 import { allMissions, getLessons, completedWorlds, nextCourseFor } from '../data/lessons'
 import { islandQuests } from '../data/adventure'
 import { pythonLessons } from '../data/pythonCourse'
@@ -11,12 +11,13 @@ import { useProgress } from '../state/useProgress'
 import { useAccount } from '../state/useAccount'
 import { GreenSkills } from '../components/LearningPath'
 import greenhouse from '../data/greenhouse.json'
+import { expeditionLessons } from '../data/expedition'
 import type { LanguageId } from '../types'
 
 const labLevels = [...classicLabLevels, ...mechanisms]
 const weekDays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']
 
-export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse }: { onStartMission: (id: LanguageId) => void; onGames: () => void; onPractice: () => void;onGreenhouse:(index:number,review:boolean)=>void }) {
+export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse,onExpedition }: { onStartMission: (id: LanguageId) => void; onGames: () => void; onPractice: () => void;onGreenhouse:(index:number,review:boolean)=>void;onExpedition:()=>void }) {
   const { progress, cloud, storageStatus, setSound, setMotion, resetProgress } = useProgress()
   const {configured,setOpen}=useAccount()
   const resetRef = useRef<HTMLDialogElement>(null)
@@ -38,17 +39,17 @@ export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse 
 
   return (
     <div className="progress-view view-enter">
-      <div className="view-heading"><div><span className="section-kicker">ЛИЧНАЯ ТЕЛЕМЕТРИЯ</span><h1>Прогресс, который видно<span>.</span></h1><p>Здесь нет сравнения с другими. Только твой код, твои решения и твой собственный темп.</p></div><button className="button secondary" type="button" onClick={() => onStartMission(nextCourseFor(progress.completed).id)}><Play size={16} />Новая миссия</button></div>
+      <div className="view-heading"><div><h1>Мой прогресс</h1><p>Python с нуля · Пройдено {pythonDone} из {pythonLessons.length} уроков</p></div><button className="button secondary" type="button" onClick={() => onStartMission(pythonDone < pythonLessons.length ? 'python' : nextCourseFor(progress.completed).id)}><Play size={16} />{pythonDone===0?'Начать Python':pythonDone < pythonLessons.length?'Продолжить Python':'Новая миссия'}</button></div>
 
       {configured&&<section className="progress-sync"><div><h2>{cloud?'Прогресс связан с облаком':'Продолжай на другом устройстве'}</h2><p>{cloud?storageStatus:'Подключи личный код или почту, чтобы перенести уроки, игры и черновики.'}</p></div><button type="button" className="button secondary" onClick={()=>setOpen(true)}>{cloud?'Управлять синхронизацией':'Подключить устройства'}</button></section>}
-      <GreenSkills onOpen={onGreenhouse}/>
       <section className="progress-hero panel">
         <div className="level-emblem"><span>УРОВЕНЬ</span><strong>{String(level).padStart(2, '0')}</strong><div className="level-orbit"><i /><i /></div></div>
-        <div className="level-details"><span className="section-kicker">РАЗРАБОТЧИК · {level < 3 ? 'НАЧАЛО ПУТИ' : 'УВЕРЕННЫЙ СТАРТ'}</span><h2>{progress.xp} <span>XP</span></h2><p>{levelXp} из 500 XP до уровня {String(level + 1).padStart(2, '0')}</p><div className="level-progress"><i style={{ width: `${levelXp / 5}%` }} /></div></div>
-        <div className="progress-metrics"><div><Gamepad2 size={20} /><strong>{lessonsDone}<span>/{allMissions.length + pythonLessons.length + islandQuests.length + labLevels.length + practiceLessons.length + greenhouse.length}</span></strong><small>уроков и миссий</small></div><div><Flame size={20} /><strong>{progress.streak}</strong><small>дней в серии</small></div><div><BarChart3 size={20} /><strong>{total}</strong><small>за неделю</small></div></div>
+        <div className="level-details"><span className="section-kicker">РАЗРАБОТЧИК · {level < 3 ? 'НАЧАЛО ПУТИ' : 'УВЕРЕННЫЙ СТАРТ'}</span><h2>{progress.xp} <span>XP</span></h2><p>Ещё {500-levelXp} XP до уровня {String(level + 1).padStart(2, '0')}</p><div className="level-progress"><i style={{ width: `${levelXp / 5}%` }} /></div></div>
+        <div className="progress-metrics"><div><Gamepad2 size={20} /><strong>{lessonsDone}<span>/{allMissions.length + pythonLessons.length + islandQuests.length + labLevels.length + practiceLessons.length + greenhouse.length + expeditionLessons.length}</span></strong><small>уроков и миссий</small></div><div><Flame size={20} /><strong>{progress.streak}</strong><small>дней в серии</small></div><div><BarChart3 size={20} /><strong>{total}</strong><small>за неделю</small></div></div>
       </section>
 
-      <section className="adventure-banner"><BookOpen size={28}/><div><h2>Практикумы: {practiceLessons.filter(l => progress.completed.includes(l.id)).length} / {practiceLessons.length}</h2><p>Почтовый диспетчер на Python и сайт станции на HTML/CSS. Два маршрута от упражнения до проекта.</p></div><button className="button primary" type="button" onClick={onPractice}>Продолжить практикум</button></section>
+      <section className="adventure-banner"><img src={import.meta.env.BASE_URL+'atlas/post.webp'} width="104" alt=""/><div><h2>Практикумы · {practiceLessons.filter(l => progress.completed.includes(l.id)).length} / {practiceLessons.length}</h2><p>Почтовый диспетчер на Python и сайт станции на HTML/CSS. Два маршрута от упражнения до проекта.</p></div><button className="button primary" type="button" onClick={onPractice}>Продолжить практикум</button></section>
+      <section className="adventure-banner"><img src={import.meta.env.BASE_URL+'atlas/orbit.webp'} width="104" alt=""/><div><h2>Орбитальная почта · {expeditionLessons.filter(l=>progress.completed.includes(l.id)).length} из 6</h2><p>Отправь письмо на Луну и научи корабль выбирать станцию для каждой посылки.</p></div><button className="button primary" type="button" onClick={onExpedition}>К миссиям</button></section>
       <div className="progress-layout">
         <section className="activity-panel panel">
           <div className="panel-heading"><div><span className="section-kicker">АКТИВНОСТЬ · 7 ДНЕЙ</span><h2>Твой ритм</h2></div><span className="soft-chip">{total} шагов</span></div>
@@ -67,6 +68,7 @@ export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse 
 
       <section className="adventure-banner"><Sparkles size={30}/><div><h2>Игровая мастерская: {labLevels.filter(l => progress.completed.includes(l.id)).length} / {labLevels.length}</h2><p>Механизмы Python, бухта, сад, теплица и маршруты Искры. Эти открытия учитываются отдельно от вводных миссий по направлениям ниже.</p></div><button type="button" className="button primary" onClick={onGames}>Вернуться в мастерскую</button></section>
 
+      <GreenSkills onOpen={onGreenhouse}/>
       <section className="skills-panel panel">
         <div className="panel-heading"><div><span className="section-kicker">ПРОГРЕСС ОБУЧЕНИЯ</span><h2>Навыки по направлениям</h2></div><span className="soft-chip">По реальным действиям</span></div>
         <div className="mastery-grid">{courses.map((course) => {

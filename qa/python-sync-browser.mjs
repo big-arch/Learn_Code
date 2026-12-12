@@ -47,7 +47,8 @@ export async function pythonSyncChecks(page, lessons, base='http://127.0.0.1:519
     check(await b.locator('.syllabus section button.is-complete').count()===2,'new completion check and green style reach the already-open device')
     await run(b,1);await sync(a)
     check(row.state.xp===lessons[0].xp+lessons[1].xp+20,'replay and merged completions never double XP')
-    await b.reload({waitUntil:'commit'});await b.locator('.side-nav').getByRole('button',{name:'Курс Python',exact:true}).click()
+    await b.reload({waitUntil:'commit'});await b.getByRole('button',{name:'Все разделы',exact:true}).click()
+    await b.locator('.side-nav').getByRole('button',{name:'Курс Python',exact:true}).click()
     check(await b.locator('.syllabus section button.is-complete').count()===2,'completed styling survives an account reload')
     check(report.errors.length===0,'no browser exceptions');return report
   } finally {for(const c of contexts)await c.close()}
