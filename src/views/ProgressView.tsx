@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Award, BarChart3, Check, Code2, Flame, Gamepad2, Pause, Play, RotateCcw, Settings2, ShieldCheck, Sparkles, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react'
-import { allMissions, getLessons, completedWorlds, nextCourseFor } from '../data/lessons'
+import { routeFor } from '../lib/courseRoute'
+import { allMissions, completedWorlds } from '../data/lessons'
 import { islandQuests } from '../data/adventure'
 import { pythonLessons } from '../data/pythonCourse'
 import classicLabLevels from '../data/game-lab.json'
@@ -24,6 +25,7 @@ export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse,
   const level = Math.floor(progress.xp / 500) + 1
   const levelXp = progress.xp % 500
   const pythonDone = pythonLessons.filter(l => progress.completed.includes(l.id)).length
+  const nextRoute=courses.find(c=>!routeFor(c,progress.completed).complete)
   const lessonsDone = progress.completed.filter(id => !id.endsWith('-quiz')).length
   const total = progress.activity.reduce((sum, value) => sum + value, 0)
   const maxActivity = Math.max(...progress.activity, 1)
@@ -39,7 +41,7 @@ export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse,
 
   return (
     <div className="progress-view view-enter">
-      <div className="view-heading"><div><h1>Мой прогресс</h1><p>Python с нуля · Пройдено {pythonDone} из {pythonLessons.length} уроков</p></div><button className="button secondary" type="button" onClick={() => onStartMission(pythonDone < pythonLessons.length ? 'python' : nextCourseFor(progress.completed).id)}><Play size={16} />{pythonDone===0?'Начать Python':pythonDone < pythonLessons.length?'Продолжить Python':'Новая миссия'}</button></div>
+      <div className="view-heading"><div><h1>Мой прогресс</h1><p>Python с нуля · Пройдено {pythonDone} из {pythonLessons.length} уроков</p></div><button className="button secondary" type="button" onClick={() => onStartMission(nextRoute?.id??'python')}><Play size={16} />{pythonDone===0?'Начать Python':pythonDone < pythonLessons.length?'Продолжить Python':nextRoute?'Открыть '+nextRoute.name:'Повторить Python'}</button></div>
 
       {configured&&<section className="progress-sync"><div><h2>{cloud?'Прогресс связан с облаком':'Продолжай на другом устройстве'}</h2><p>{cloud?storageStatus:'Подключи личный код или почту, чтобы перенести уроки, игры и черновики.'}</p></div><button type="button" className="button secondary" onClick={()=>setOpen(true)}>{cloud?'Управлять синхронизацией':'Подключить устройства'}</button></section>}
       <section className="progress-hero panel">
@@ -72,11 +74,10 @@ export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse,
       <section className="skills-panel panel">
         <div className="panel-heading"><div><span className="section-kicker">ПРОГРЕСС ОБУЧЕНИЯ</span><h2>Навыки по направлениям</h2></div><span className="soft-chip">По реальным действиям</span></div>
         <div className="mastery-grid">{courses.map((course) => {
-          const doneCount = course.id === 'python' ? pythonDone : getLessons(course).filter(m => progress.completed.includes(m.id)).length
-          const done = doneCount === (course.id === 'python' ? 24 : getLessons(course).length)
-          const hasDraft = Boolean(progress.drafts[course.mission.id] && progress.drafts[course.mission.id] !== course.mission.starterCode)
-          const percent = Math.round(doneCount / (course.id === 'python' ? 24 : 2) * 100)
-          return <button type="button" key={course.id} onClick={() => onStartMission(course.id)} style={{ '--course-color': course.color } as React.CSSProperties}><div><strong>{course.name}</strong><span>{percent}%</span></div><p>{course.id === 'python' ? `${pythonDone} из 24 уроков` : done ? course.mission.title : hasDraft ? 'Черновик сохранён' : 'Первая миссия ждёт'}</p><div className="mastery-track"><i style={{ width: `${percent}%` }} /></div><small>{done ? <><Check size={12} />Маршрут пройден</> : course.skills.join(' · ')}</small></button>
+          const route=routeFor(course,progress.completed)
+          const done=route.complete
+          const percent=Math.round(route.done/route.steps.length*100)
+          return <button type="button" key={course.id} onClick={() => onStartMission(course.id)} style={{ '--course-color': course.color } as React.CSSProperties}><div><strong>{course.name}</strong><span>{percent}%</span></div><p>{course.id === 'python' ? `${pythonDone} из 24 уроков` : done ? 'Обе миссии пройдены' : 'Миссия '+(route.nextIndex+1)+' из '+route.steps.length}</p><div className="mastery-track"><i style={{ width: `${percent}%` }} /></div><small>{done ? <><Check size={12} />Маршрут пройден</> : course.skills.join(' · ')}</small></button>
         })}</div>
       </section>
 

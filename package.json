@@ -19,7 +19,7 @@
     "test:cloud": "node --test qa/cloud-progress.test.mjs qa/device-sync.test.mjs",
     "test:editor": "node --experimental-strip-types --test qa/code-assist.test.mjs",
     "test:games": "node --experimental-strip-types --test qa/game-lab.test.mjs",
-    "test:mechanisms": "node --test qa/mechanisms.test.mjs",
+    "test:mechanisms": "node --experimental-strip-types --test qa/mechanisms.test.mjs qa/workbench-geometry.test.mjs qa/atlas-geometry.test.mjs qa/greenhouse-geometry.test.mjs",
     "test:practice": "node --test qa/practice.test.mjs",
     "test:world": "node --experimental-strip-types --test qa/adventure-world.test.mjs",
     "test:python": "node --experimental-strip-types --test qa/python.test.mjs qa/expedition.test.mjs",

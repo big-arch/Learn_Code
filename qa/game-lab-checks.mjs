@@ -1,15 +1,22 @@
-export default async function gameLabChecks(page) {
+// Run against Vite. Pass localApi=false in Pages mode (no SQLite server).
+export default async function gameLabChecks(page,base='http://127.0.0.1:5175/',localApi=true,shots='') {
+  const menu=async name=>{
+    await page.getByRole('button',{name:'Все разделы',exact:true}).click()
+    await page.locator('.atlas-popover').getByRole('button',{name,exact:true}).click()
+  }
+  const shot=async name=>{if(shots)await page.screenshot({path:shots+'/game-lab-'+name+'.png',fullPage:true})}
+  const moduleUrl=new URL('src/lib/gameLab.ts',base).href
   page.setDefaultTimeout(10000)
   const report={checks:[],errors:[]}
   const check=(ok,name)=>{if(!ok)throw Error(name);report.checks.push(name)}
   page.on('pageerror',e=>report.errors.push(e.message))
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.setViewportSize({width:1440,height:1000})
-  await page.goto('http://127.0.0.1:5175')
-  check((await page.request.get('http://127.0.0.1:5175/api/health')).ok(),'QA SQL API reachable')
-  await page.getByRole('button',{name:'Мастерская',exact:true}).click()
+  await page.goto(base)
+  if(localApi)check((await page.request.get(new URL('/api/health',base).href)).ok(),'QA SQL API reachable')
+  await menu('Мастерская')
   await page.getByRole('button',{name:'Другие мастерские',exact:true}).click()
-  const levels=await page.evaluate(async()=> (await import('/src/lib/gameLab.ts')).labLevels)
+  const levels=await page.evaluate(async url=>(await import(url)).labLevels,moduleUrl)
   const editor=page.getByRole('textbox',{name:'Код мастерской'})
   const run=()=>page.getByRole('button',{name:'Запустить код',exact:true}).click()
   const success=()=>page.locator('.lab-feedback.success').waitFor()
@@ -29,7 +36,7 @@ export default async function gameLabChecks(page) {
       check((await state()).completed.includes(l.id),l.id+' passed and XP stored')
       if(i<3){await page.getByRole('button',{name:'Следующее открытие',exact:true}).click();check((await page.locator('.lab-brief h2').innerText())===items[i+1].title,l.id+' next level progresses')}
     }
-    await page.screenshot({path:`C:/Users/big-a/Documents/Codex_мои_программы/KIMI_Lear_Code/qa/game-lab-${mode}.png`,fullPage:true})
+    await shot(mode)
   }
   await page.locator('.lab-modes button').nth(1).click();await page.locator('.lab-levels button').nth(2).click()
   await editor.fill('grid-column: 2 / span 2; grid-row: 2;');await run();await success();check(true,'equivalent Grid span solution accepted')
@@ -44,7 +51,7 @@ export default async function gameLabChecks(page) {
     await page.locator('.lab-levels button').nth(2).click()
     await page.getByRole('button',{name:'Собрать блоки',exact:true}).click()
     await page.getByLabel('Язык робота').selectOption(language)
-    const code=await page.evaluate(async(language)=> (await import('/src/lib/gameLab.ts')).blocksToCode([{direction:'right',count:2},{direction:'up',count:2}],language),language)
+    const code=await page.evaluate(async({language,url})=>(await import(url)).blocksToCode([{direction:'right',count:2},{direction:'up',count:2}],language),{language,url:moduleUrl})
     await page.getByRole('button',{name:'Написать код',exact:true}).click();await editor.fill(code);await run();await success()
     check((await page.locator('.lab-board-caption').innerText()).includes('3:1'),'editable '+language+' loop reaches crystal')
   }
@@ -57,11 +64,13 @@ export default async function gameLabChecks(page) {
   const total=levels.reduce((n,l)=>n+l.xp,0)
   check((await state()).xp===total,'all 16 levels earn exact total XP')
   await run();await success();check((await state()).xp===total,'repeat success does not duplicate XP')
-  await page.screenshot({path:'C:/Users/big-a/Documents/Codex_мои_программы/KIMI_Lear_Code/qa/game-lab-robot.png',fullPage:true})
-  await page.waitForTimeout(900)
-  const remote=await page.evaluate(async()=>{const r=await fetch('/api/progress',{headers:{'X-Profile-Key':localStorage.getItem('code-arena-profile-key')}});return (await r.json()).progress})
-  check(remote?.completed.filter(id=>id.startsWith('lab-v1')).length===16,'all game completions saved in SQLite')
-  await page.reload();await page.getByRole('button',{name:'Мастерская',exact:true}).click()
+  await shot('robot')
+  if(localApi){
+    await page.waitForTimeout(900)
+    const remote=await page.evaluate(async()=>{const r=await fetch('/api/progress',{headers:{'X-Profile-Key':localStorage.getItem('code-arena-profile-key')}});return (await r.json()).progress})
+    check(remote?.completed.filter(id=>id.startsWith('lab-v1')).length===16,'all game completions saved in SQLite')
+  }
+  await page.reload();await menu('Мастерская')
   await page.getByRole('button',{name:'Другие мастерские',exact:true}).click()
   check((await state()).xp===total,'XP survives normalized reload')
   await page.locator('.lab-modes button').nth(3).click();await page.locator('.lab-levels button').nth(3).click()
@@ -75,8 +84,8 @@ export default async function gameLabChecks(page) {
     }
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow '+mode)
   }
-  await page.screenshot({path:'C:/Users/big-a/Documents/Codex_мои_программы/KIMI_Lear_Code/qa/game-lab-mobile.png',fullPage:true})
-  await page.locator('.mobile-nav').getByRole('button',{name:'Прогресс',exact:true}).click()
+  await shot('mobile')
+  await menu('Прогресс')
   check((await page.locator('.progress-metrics').innerText()).includes('16'),'progress screen counts new missions')
   check(report.errors.length===0,'no browser exceptions')
   return report

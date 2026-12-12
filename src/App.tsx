@@ -37,6 +37,7 @@ const titles: Record<ViewId, string> = {
 
 function AppContent() {
   const [view, setView] = useState<ViewId>('home')
+  const [arenaStart,setArenaStart]=useState<number|null>(null)
   const [activeCourseId, setActiveCourseId] = useState<LanguageId>('python')
   const [detailCourse, setDetailCourse] = useState<Course | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -78,15 +79,17 @@ function AppContent() {
     if (nextView !== 'python') {setPythonLesson(null);setPythonStart(null)}
     if (nextView !== 'greenhouse') setGreenStart({index:0,review:false})
     if (nextView !== 'expedition') setOrbitStart(null)
+    if (nextView !== 'arena') setArenaStart(null)
     setView(nextView)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
 
-  const startMission = useCallback((id: LanguageId) => {
+  const startMission = useCallback((id: LanguageId, index?:number) => {
+    setArenaStart(id==='python'?null:index??null)
     setActiveCourseId(id)
     setDetailCourse(null)
     setPythonStart(null)
-    setPythonLesson(null)
+    setPythonLesson(id==='python'?index??null:null)
     setOrbitStart(null)
     setView(id === 'python' ? 'python' : 'arena')
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -104,12 +107,12 @@ function AppContent() {
       {view === 'courses' && <CoursesView onNavigate={navigate} onOpenCourse={setDetailCourse} onStartMission={startMission} onPractice={track => { setPracticeTrack(track); navigate('practice') }} />}
       {view === 'map' && <MapView onStartMission={startMission} />}
       {view === 'games' && <GameLab />}
-      {view === 'arena' && <Arena key={activeCourseId} courseId={activeCourseId} onCourseChange={setActiveCourseId} onNotify={notify} />}
+      {view === 'arena' && <Arena key={activeCourseId+'-'+arenaStart} startIndex={arenaStart} courseId={activeCourseId} onCourseChange={id=>{setActiveCourseId(id);setArenaStart(null)}} onNotify={notify} />}
       {view === 'progress' && <ProgressView onExpedition={()=>navigate('expedition')} onGreenhouse={(index,review)=>{setGreenStart({index,review});navigate('greenhouse')}} onStartMission={startMission} onGames={() => navigate('games')} onPractice={() => navigate('practice')} />}
-      {view === 'research' && <HandbookView onPython={() => { setPythonStart(null); navigate('python') }} />}
+      {view === 'research' && <HandbookView onPython={index=>startMission('python',index)} />}
       </Suspense>
       <AccountDialog />
-      <CourseDialog course={detailCourse} onClose={() => setDetailCourse(null)} onStart={() => detailCourse && startMission(detailCourse.id)} />
+      <CourseDialog course={detailCourse} onClose={() => setDetailCourse(null)} onStart={index => detailCourse && startMission(detailCourse.id,index)} />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onNavigate={navigate} onStartMission={startMission} onLesson={i=>{setLessonRequest(n=>n+1);setPythonStart(null);setPythonLesson(i);navigate('python')}} />
       <div className={`toast ${toast ? 'visible' : ''}`} role="status" aria-live="polite" aria-atomic="true">
         {toast && <><CheckCircle2 size={19} aria-hidden="true" /><span>{toast}</span></>}

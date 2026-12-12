@@ -1,5 +1,5 @@
 export interface Position { x: number; z: number }
-export interface WorldState { gate: boolean; bridge: boolean }
+export interface WorldState { gate: boolean; bridge: boolean; residents?: readonly Position[] }
 export const SPAWN: Position = { x: -9, z: 5 }
 export const buildings = [
   { x: -10, z: -3, width: 3, depth: 2.6, color: '#eee0b4', roof: '#c77858', kind: 'home' },
@@ -7,23 +7,34 @@ export const buildings = [
   { x: 9, z: -4.1, width: 2.1, depth: 2.1, color: '#f2e7c7', roof: '#cf755c', kind: 'lighthouse' },
 ] as const
 export const trees = [
-  [-10, -5.8],[-7.6,-6.3],[-11.2,0.1],[-11.4,3.2],[-6.5,4.4],[-4.7,6.5],
-  [-0.8,-5.8],[0.7,5.6],[6.6,5.2],[10.3,2.1],[7,-6.2],[4.4,-6.6],
+  [-9.45, -5.83],[-4.36,-7.46],[-11.2,0.1],[-11.4,3.2],[-5.82,4.75],[-4.23,6.69],
+  [-0.8,-5.8],[0.7,5.6],[6.6,5.2],[10.3,2.1],[7.42,-6.35],[5.85,-4.3],
 ] as const
 export function canWalk(p: Position, state: WorldState): boolean {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return false
-  if ((p.x / 12.5) ** 2 + (p.z / 8.35) ** 2 > 1) return false
-  if (p.x > 1.8 && p.x < 5.2 && !(state.bridge && Math.abs(p.z) < 0.95)) return false
-  if (Math.abs(p.x + 3) < 0.4 && !(state.gate && Math.abs(p.z) < 1.05)) return false
-  if (buildings.some(b => Math.abs(p.x-b.x) < b.width/2+0.3 && Math.abs(p.z-b.z) < b.depth/2+0.3)) return false
-  if (trees.some(([x,z]) => Math.hypot(p.x-x,p.z-z) < 0.55)) return false
+  if ((p.x / 12.11) ** 2 + (p.z / 8.04) ** 2 > 1) return false
+  // Keep shoulders clear of the railing and the brim of the explorer's hat out of the canopy.
+  if (p.x > (state.bridge?1.52:1.8) && p.x < (state.bridge?5.52:5.2) && !(state.bridge && Math.abs(p.z) < 0.53)) return false
+  if (Math.abs(p.x + 3) < 0.89 && !(state.gate && Math.abs(p.z) < 0.58)) return false
+  if (Math.hypot(Math.abs(p.x+9)-.83,p.z-5.31)<.53)return false
+  if (buildings.some(b => b.kind==='lighthouse' ? Math.hypot(p.x-b.x,p.z-b.z)<1.86 :
+    Math.abs(p.x-b.x) < b.width/2+.93 && Math.abs(p.z-b.z) < b.depth/2+.93)) return false
+  if (trees.some(([x,z]) => Math.hypot(p.x-x,p.z-z) < (z>2 ? 1.82 : 2.12))) return false
+  if (state.residents?.some((npc,i)=>Math.hypot(p.x-npc.x,p.z-npc.z) < (i===0 ? 1.28 : 1.115))) return false
   return true
 }
 export function movePlayer(from: Position, dx: number, dz: number, state: WorldState): Position {
   const next = { ...from }
   // Sliding against obstacles keeps manual movement comfortable.
-  if (canWalk({ x: next.x + dx, z: next.z }, state)) next.x += dx
-  if (canWalk({ x: next.x, z: next.z + dz }, state)) next.z += dz
+  // Subdivide long frames so a quick stride cannot tunnel through a post or a resident.
+  if (!Number.isFinite(dx) || !Number.isFinite(dz)) return next
+  const distance=Math.hypot(dx,dz)
+  if(distance>30)return next
+  const parts=Math.ceil(distance/.1)
+  for(let i=0;i<parts;i++){
+    if (canWalk({ x: next.x + dx/parts, z: next.z }, state)) next.x += dx/parts
+    if (canWalk({ x: next.x, z: next.z + dz/parts }, state)) next.z += dz/parts
+  }
   return next
 }
 export function findPath(from: Position, to: Position, state: WorldState): Position[] {

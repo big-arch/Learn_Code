@@ -1,3 +1,5 @@
+@font-face {font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/Manrope.ttf') format('truetype')}
+@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('/fonts/JetBrainsMono.ttf') format('truetype')}
 :root {
   color-scheme: dark;
   --bg: #0c100e;
@@ -15,7 +17,7 @@
   --cyan: #6ce5e8;
   --coral: #ff8a5b;
   --danger: #ff786e;
-  --font-display: 'Unbounded', 'Arial Black', sans-serif;
+  --font-display: 'Manrope', 'Segoe UI', sans-serif;
   --font-body: 'Manrope', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
   --sidebar-width: 232px;

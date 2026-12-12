@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { makeSlots,placeCard,cellWidth,cellHeight } from '../lib/atlasLayout'
 import './atlas-sphere.css'
 
 interface AtlasProps {
@@ -11,26 +12,8 @@ interface AtlasProps {
   onHover?: (index: number | null) => void
 }
 
-const TAU = Math.PI * 2
 const distance = 5.6
-const cellWidth = 256, cellHeight = 144
 const clamp = THREE.MathUtils.clamp
-
-// Fewer cards at higher latitudes keep each illustration close to its original aspect.
-function makeSlots() {
-  const slots = []
-  for (let row = -9; row <= 9; row++) {
-    const latitude = row * Math.PI / 20
-    const count = Math.round(24 * Math.cos(latitude))
-    for (let i = 0; i < count; i++) {
-      const longitude = (i + Math.sin(row * 2.32) * .36) * TAU / count
-      const center = new THREE.Vector3().setFromSphericalCoords(1, Math.PI / 2 - latitude, longitude)
-      const width = Math.min(.23, TAU * Math.cos(Math.abs(latitude) + .048) / count * .94)
-      slots.push({ latitude, longitude, center, width, index: 0, focus: 0 })
-    }
-  }
-  return slots
-}
 
 // Keep repeated illustrations far apart, including at the seam behind the globe.
 function distribute(slots: ReturnType<typeof makeSlots>, count: number, seed: number) {
@@ -243,11 +226,7 @@ export function AtlasSphere(props: AtlasProps) {
         slot.focus += (targetFocus - slot.focus) * smooth
         if (Math.abs(targetFocus - slot.focus) < .005) slot.focus = targetFocus
         else moving = true
-        const size = slot.width * (1 + .12 * slot.focus) * (1 - .93 * collapse)
-        transform.position.copy(slot.center).multiplyScalar(1 + .028 * slot.focus)
-        transform.rotation.set(-slot.latitude, slot.longitude, 0, 'YXZ')
-        transform.scale.set(size, size * cellHeight / cellWidth, 1)
-        transform.updateMatrix()
+        placeCard(transform,slot,collapse)
         instances[i].copy(transform.matrix)
         cards.setMatrixAt(i, transform.matrix)
         tile.setXY(i, slot.index, slot.focus)

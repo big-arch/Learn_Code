@@ -1,0 +1,116 @@
+.adventure-view {
+  --sea-ink:#081933eb;
+  --sea-glow:#ffdb82;
+  --sea-edge:#f5fbff4d;
+}
+.adventure-heading .section-kicker { font:700 14px var(--font-body); color:var(--sea-glow); letter-spacing:0 }
+.adventure-heading h1 { font-size:clamp(32px,3.3vw,52px); margin:.15em 0 }
+.adventure-heading p { font-size:clamp(15px,1.15vw,18px) }
+.adventure-heading>.button { padding:12px 19px; border-radius:30px; font-size:15px }
+.adventure-view .adventure-stage {
+  height:clamp(520px,calc(100dvh - 254px),960px); min-height:0; max-height:none;
+  border:1px solid #ffffff2b; border-radius:23px; background:#1689aa;
+  scroll-margin-top:calc(var(--topbar-height) + 12px)
+}
+.adventure-stage .island-canvas { cursor:crosshair; touch-action:pan-y pinch-zoom; min-height:0 }
+.adventure-stage .island-canvas:focus-visible { outline:3px solid #ffdb82 }
+.adventure-stage :is(.island-objective,.island-minimap,.island-zoom,.island-dpad button,.island-interaction p) {
+  color:#fff; border:1px solid var(--sea-edge); background:var(--sea-ink);
+  box-shadow:0 6px 18px #0629482e; border-radius:17px
+}
+.adventure-stage .island-objective { min-width:221px; max-width:295px; padding:17px 19px; gap:6px }
+.adventure-stage .island-objective>span { font:700 14px/1.3 var(--font-body); color:var(--sea-glow); letter-spacing:0 }
+.adventure-stage .island-objective strong { font-size:21px; line-height:1.25 }
+.adventure-stage .island-objective small { font-size:14px; color:#d4e4fa }
+.adventure-stage :is(.island-objective button,.island-interaction button) {
+  background:var(--sea-glow); color:#191525; min-height:44px; border:0; border-radius:30px;
+  font-size:15px; font-weight:780; transition:background .15s,transform .2s
+}
+.adventure-stage :is(.island-objective button,.island-interaction button):hover { background:#ffeab4; transform:translateY(-2px) }
+.adventure-stage .island-minimap { display:flex; flex-direction:column; gap:7px; width:172px; padding:11px; pointer-events:none }
+.adventure-stage .map-locked { font-size:14px; color:#ffdb82; height:auto; line-height:1.25; margin:0 }
+.adventure-stage .island-minimap>svg { height:88px }
+.adventure-stage .island-minimap:has(.map-locked)>svg { height:69px; opacity:1 }
+.adventure-stage .island-minimap>span { font-size:13px; line-height:1.3; text-align:center; gap:0; min-height:initial }
+.adventure-stage .island-minimap>span svg { display:none }
+.adventure-stage .island-zoom { top:191px; width:172px; font-weight:650; font-size:14px; gap:0 }
+.adventure-stage .island-zoom input { accent-color:var(--sea-glow); cursor:pointer; min-height:24px }
+.adventure-stage .island-inventory { gap:5px; right:22px }
+.adventure-stage .island-inventory span { font-size:13px; padding:6px 11px; border-radius:20px; background:var(--sea-ink); color:white; border:1px solid var(--sea-edge) }
+.adventure-stage .island-inventory span:first-child { background:#ffe399; color:#281f12 }
+.adventure-stage .island-dpad { grid-template-columns:repeat(3,45px); grid-template-rows:repeat(2,45px) }
+.adventure-stage .island-dpad button { border-radius:13px }
+.adventure-stage .island-dpad button:is(:hover,:active) { color:#16172a; background:var(--sea-glow) }
+.adventure-stage .island-interaction p { font-size:15px; font-weight:600; border-radius:26px; padding:12px 22px }
+.adventure-stage .island-interaction button span { border:1px solid #0b152e66 }
+.adventure-stage .npc-world-label {
+  background:var(--sea-ink); color:#fff; border:1px solid #ffffff73; border-radius:22px; min-width:66px;
+  text-align:center; line-height:1.3; font-size:15px; padding:6px 12px; box-shadow:0 4px 14px #07253540
+}
+.adventure-stage .npc-world-label[data-quest] { cursor:pointer; pointer-events:auto }
+.adventure-stage .npc-world-label:is([data-current=true],:hover) { background:#ffda66; color:#191827; border-color:#fff6d9 }
+.adventure-stage .npc-world-label[data-current=true]::after {
+  content:''; position:absolute; bottom:-5px; left:calc(50% - 5px); width:10px; height:10px; background:inherit;
+  transform:rotate(45deg); border-bottom:1px solid #fff6d9; border-right:1px solid #fff6d9
+}
+.adventure-stage .island-story { background:#fff9ee; border-radius:19px; border:1px solid white; box-shadow:0 12px 32px #04213e54; max-height:calc(100% - 36px); overflow:auto }
+.adventure-stage .story-badge { font-size:13px }
+.adventure-stage .island-story p { font-size:16px; line-height:1.55; margin:9px 0 }
+.adventure-stage .story-reward,.adventure-stage .story-explore { font-size:14px }
+.adventure-stage .island-story .button.primary { background:#1e324c; color:white; border-radius:25px; min-height:46px; font-size:15px }
+.adventure-stage .island-story .button.primary:hover { background:#1d4d79 }
+.adventure-stage.has-story :is(.island-zoom,.island-minimap) { display:none }
+.adventure-view .island-status { color:var(--text-soft); margin-top:5px }
+.adventure-view .island-status p { font-size:15px }
+.adventure-view .island-status small { font-size:13px }
+.adventure-view .island-journal li { margin-bottom:10px; border:1px solid #333439; border-radius:17px; background:var(--surface); padding:15px 19px }
+.adventure-view .island-journal li.current { border-color:#ffda8080; background:linear-gradient(115deg,#352e22,#17171c) }
+.adventure-view .island-journal li.done { background:linear-gradient(100deg,#123d33,#162324); border-color:#2d7056 }
+.adventure-view .island-journal li.done>span { color:#95eebc }
+.adventure-view .island-journal li strong { font-size:17px }
+.adventure-view .island-journal li :is(p,small,button) { font-size:14px }
+.adventure-view .island-journal li button { background:#ffdb82; color:#181820; border:0; font-weight:700; border-radius:28px; min-height:44px; padding:10px 15px }
+.adventure-view .island-journal li button:disabled { opacity:1; color:#c2c7d3; background:#32343b }
+.adventure-view .island-journal>div>p { font-size:16px; max-width:32em }
+.adventure-view .island-dialog { padding:clamp(16px,2.5vw,32px); background:#fffaf0; width:min(705px,calc(100vw - 20px)) }
+.adventure-view .island-dialog .island-dialog-top,.adventure-view .island-dialog header small { font-size:13px }
+.adventure-view .island-dialog header span { font-size:15px }
+.adventure-view .island-dialog .npc-portrait { background:#204966; border:3px solid #f2cf79 }
+.adventure-view :is(.npc-dialogue,.quest-task,.quest-theory>p,.quest-victory p,.quest-result p,.quest-mode button,.quest-input) { font-size:16px; line-height:1.65 }
+.adventure-view .quest-mode button[aria-pressed=true] { background:#203e58; border-color:#203e58 }
+.adventure-view .island-no-webgl { background:#e7f2db; font-size:17px }
+.adventure-stage:has(.island-no-webgl) :is(.island-dpad,.island-interaction,.island-zoom,.island-minimap) { display:none }
+@media(max-width:900px){
+  .adventure-view .adventure-stage { height:clamp(530px,calc(100dvh - 180px),850px) }
+  .adventure-stage .island-objective { min-width:0; max-width:245px; padding:13px 14px }
+  .adventure-stage .island-objective strong { font-size:18px }
+  .adventure-stage .island-minimap,.adventure-stage .island-zoom { width:138px }
+  .adventure-stage .island-zoom { top:186px }
+  .adventure-stage .island-interaction { max-width:42% }
+  .adventure-stage .island-interaction p { font-size:14px; padding:10px 16px }
+  .adventure-stage .island-inventory span:not(:first-child) { display:none }
+}
+@media(max-width:620px){
+  .adventure-view .adventure-stage { height:clamp(470px,calc(100dvh - 100px),900px); margin:0 -8px; border-radius:17px }
+  .adventure-stage .island-objective { top:10px; left:10px; padding:11px 12px; max-width:calc(100% - 129px); gap:5px }
+  .adventure-stage .island-objective>span,.adventure-stage .island-objective small { font-size:12px }
+  .adventure-stage .island-objective strong { font-size:16px }
+  .adventure-stage .island-minimap { width:101px; top:10px; right:9px; padding:7px; gap:3px }
+  .adventure-stage .map-locked { font-size:12px }
+  .adventure-stage .island-minimap>span { font-size:0 }
+  .adventure-stage .island-minimap>svg,.adventure-stage .island-minimap:has(.map-locked)>svg { height:57px }
+  .adventure-stage .island-zoom { width:101px; top:113px; right:9px; padding:7px 10px; font-size:12px }
+  .adventure-stage .island-dpad { left:10px; bottom:13px; grid-template-columns:repeat(3,41px); grid-template-rows:repeat(2,41px); gap:3px }
+  .adventure-stage .island-interaction { right:9px; left:auto; bottom:16px; transform:none; max-width:calc(100% - 155px) }
+  .adventure-stage .island-interaction p { font-size:13px; line-height:1.35; padding:10px; border-radius:15px }
+  .adventure-stage .island-interaction button { font-size:14px; padding:11px; line-height:1.4; border-radius:15px }
+  .adventure-stage .island-interaction button span { display:none }
+  .adventure-stage .island-inventory { display:none }
+  .adventure-stage .npc-world-label { font-size:13px; min-width:53px; padding:5px 8px }
+  .adventure-stage .island-story { max-height:calc(100% - 100px); padding:15px; width:calc(100% - 20px); bottom:10px }
+  .adventure-stage .island-story p { font-size:14px }
+  .adventure-stage .story-reward { font-size:13px }
+  .adventure-view .island-journal li { padding:13px; display:grid; grid-template-columns:auto 1fr; gap:12px }
+  .adventure-view .island-journal li button { grid-column:2; justify-self:start }
+  .adventure-view .quest-mode button { font-size:14px; line-height:1.3; padding-inline:6px }
+}
