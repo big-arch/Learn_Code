@@ -8,11 +8,15 @@ def _arena_run(raw):
             return super().write(text)
     output = LimitedOutput()
     inputs = iter(request.get("stdin", "").splitlines())
+    read_since_step = False
     def read_input(prompt=""):
+        nonlocal read_since_step
         if prompt:
             print(prompt, end="")
         try:
-            return next(inputs)
+            value = next(inputs)
+            read_since_step = True
+            return value
         except StopIteration:
             raise EOFError("Недостаточно строк в поле ввода")
     namespace = {"__name__": "__main__", "input": read_input}
@@ -58,12 +62,17 @@ def _arena_run(raw):
             if len(items) == 8:
                 break
         return items
-    def record(frame, line, event):
+    def record(frame, previous, event):
+        nonlocal read_since_step
         if len(result["trace"]) >= 120:
             result["traceTruncated"] = True
             return
+        line, before = previous
+        printed = output.getvalue()
         result["trace"].append({"line": line, "event": event, "scope": frame.f_code.co_name,
-            "variables": snapshot(frame.f_locals), "output": output.getvalue()[-2000:]})
+            "variables": snapshot(frame.f_locals), "before": before, "readInput": read_since_step,
+            "output": printed[-2000:], "outputLength": len(printed)})
+        read_since_step = False
     def trace(frame, event, arg):
         if frame.f_code.co_filename != "<ученик>":
             return None
@@ -71,7 +80,10 @@ def _arena_run(raw):
             previous_line = pending.get(id(frame))
             if previous_line is not None:
                 record(frame, previous_line, "step")
-            pending[id(frame)] = frame.f_lineno
+            # Capture locals before this line, even on a new or recursive function call.
+            # The preceding recorded step may belong to a completely different scope.
+            before = snapshot(frame.f_locals) if len(result["trace"]) < 120 else []
+            pending[id(frame)] = (frame.f_lineno, before)
         elif event in ("return", "exception"):
             previous_line = pending.pop(id(frame), None)
             if previous_line is not None:
@@ -90,6 +102,7 @@ def _arena_run(raw):
                 finally:
                     sys.settrace(previous_trace)
             result["output"] = output.getvalue()
+            result["variables"] = snapshot(namespace)
             def rerun(overrides):
                 tree = ast.parse(request["code"])
                 tree.body = [node for node in tree.body if not (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in overrides for t in node.targets))]
@@ -105,7 +118,6 @@ def _arena_run(raw):
                 except Exception:
                     passed = False
                 result["tests"].append({"label": check["label"], "passed": passed})
-            result["variables"] = snapshot(namespace)
         except BaseException as error:
             result["output"] = output.getvalue()
             line = getattr(error, "lineno", None)

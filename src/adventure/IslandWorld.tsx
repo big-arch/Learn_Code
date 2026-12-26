@@ -41,7 +41,7 @@ export function IslandWorld(props: Props) {
     sunlight.shadow.bias=-.0003;sunlight.shadow.normalBias=.013
     scene.add(sunlight)
     const kit=modelKit()
-    const {tide,gate,bridge,lamp,beacon,windows,smoke,field}=makeHarbor(scene,kit)
+    const {tide,gate,bridge,lamp,beacon,windows,smoke,field,polaris}=makeHarbor(scene,kit)
     const ring=(r:number,color:string)=>{
       const band=new THREE.Mesh(new THREE.RingGeometry(r-.061,r,50),new THREE.MeshBasicMaterial({color}))
       band.rotation.x=-Math.PI/2;scene.add(band)
@@ -151,7 +151,7 @@ export function IslandWorld(props: Props) {
       bridgeAge=worldState.bridge?bridgeAge+dt:0
       bridge.children.forEach((part,i)=>{if(i<6){const t=ambient?Math.min(1,Math.max(0,(bridgeAge-i*.16)*3)):1;part.visible=t>0;part.position.y=.31+(1-t)*1.8;part.scale.y=Math.max(.01,t)}else part.visible=!ambient||bridgeAge>1.1})
       const lit=p.completed.includes(islandQuests[3].id)
-      beacon.visible=lamp.visible=lit
+      polaris.visible=beacon.visible=lamp.visible=lit
       if(ambient)beacon.rotation.y=elapsed*.3
       const awakened=p.completed.includes(islandQuests[0].id)
       windows.visible=awakened
@@ -189,12 +189,13 @@ export function IslandWorld(props: Props) {
         reportedPosition={...position};reportedNPC=nearby;p.onPosition(reportedPosition,nearby);lastReport=now
       }
       if(travelTo!==null&&!p.paused&&!path.length){const q=islandQuests[travelTo];if(Math.hypot(position.x-q.x,position.z-q.z)<2.15){const index=travelTo;travelTo=null;p.onInteract(index)}else travelTo=null}
-      const eventTargets=[[-7,1,-1.7],[-3,1.1,0],[3.5,.3,0],[9,2.7,-4.1]]
+      const eventTargets=[[-7,1,-1.7],[-3,1.1,0],[3.5,.3,0],[10.92,2.7,-5.15]]
       const focus=p.event===null?null:eventTargets[p.event]
       const narrow=viewportWidth<650
+      const framing=p.event===3?Math.min(1,p.zoom):p.zoom
       if(focus){
         // Shift the point of interest above the story card, perpendicular to the shore.
-        const shift=(narrow?3.8:2.52)/p.zoom
+        const shift=(narrow?3.8:2.52)/framing
         aim.set(focus[0]+forward*shift,focus[1],focus[2]+right*shift)
       }else{
         const advance=narrow?1.37:3.26
@@ -204,7 +205,7 @@ export function IslandWorld(props: Props) {
       }
       if(!ambient)target.copy(aim);else target.lerp(aim,1-Math.exp(-dt*5))
       camera.position.copy(target).add(offset);camera.lookAt(target)
-      if(camera.zoom!==p.zoom){camera.zoom=p.zoom;camera.updateProjectionMatrix()}
+      if(camera.zoom!==framing){camera.zoom=framing;camera.updateProjectionMatrix()}
       camera.updateMatrixWorld()
       npcs.forEach((n,i)=>{
         const q=islandQuests[i],done=p.completed.includes(q.id)

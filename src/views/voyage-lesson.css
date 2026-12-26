@@ -1,0 +1,20 @@
+.atlas-intro button.polaris-entry {
+  display:inline-flex;background:linear-gradient(105deg,#173939,#18242c);border:1px solid #497470;
+  border-radius:16px;gap:12px;text-align:left;padding:5px 15px 5px 5px;color:#defbf3;min-height:50px
+}
+.atlas-intro button.polaris-entry:hover {border-color:#98f6db;box-shadow:0 0 24px #65e9c022}
+.polaris-entry img {object-fit:cover;border-radius:11px}
+.atlas-kicker.polaris-entry>span {animation:none;background:none;box-shadow:none;width:auto;height:auto;border-radius:0;font-weight:800}
+.polaris-entry small {display:block;font-size:13px;color:#a3e4cf;font-weight:600}
+.py-atlas .pl-brief strong {color:#ffda80}
+.pl-dispatch {margin:18px 0;padding:18px 22px;border:1px solid #437665;background:linear-gradient(115deg,#12362f,#152729);border-radius:18px;color:#e6fff4}
+.pl-dispatch>div,.pl-dispatch strong,.pl-dispatch button {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pl-dispatch strong {color:#9ff6cf;font-weight:750;font-size:16px}
+.pl-dispatch>div[role=status] {display:grid;grid-template-columns:108px 1fr;gap:18px}
+.pl-dispatch img {width:108px;height:82px;object-fit:cover;transform:rotate(-4deg);border-radius:13px;border:3px solid #faf2d9;box-shadow:2px 4px 8px #0004}
+@media(max-width:560px){.pl-dispatch>div[role=status] {display:block}.pl-dispatch img{float:right;width:74px;height:58px;margin:2px 0 12px 13px}.pl-dispatch strong {display:block}}
+.pl-dispatch p {font-size:17px;line-height:1.6}
+.pl-dispatch button {margin-top:10px;font-weight:700;padding:11px 16px;border:1px solid #598d7e;background:#163e37;color:#e7fffa;border-radius:13px}
+.pl-dispatch button:hover {background:#295c50}
+@media(max-width:790px){.atlas-intro button.polaris-entry{display:flex;width:fit-content;margin-inline:auto}}
+@media(prefers-reduced-motion:no-preference){.app-shell[data-motion=on] .pl-dispatch{animation:py-example-reveal .4s ease-out both}}

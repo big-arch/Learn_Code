@@ -131,7 +131,11 @@ export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStar
   return <div className="studio-home atlas-home">
     <section className="atlas-hero" aria-label="Начало обучения">
       <div className="atlas-intro">
-        <div className="atlas-kicker"><span aria-hidden="true"/>{started?'Python · '+completed+' из 24 уроков':'Программирование с нуля'}</div>
+        <button type="button" className="atlas-kicker polaris-entry" onClick={()=>onNavigate('voyage')}>
+          <img alt="" src={import.meta.env.BASE_URL+'atlas/24.webp'} width="54" height="38"/>
+          <span>Курс на Полярис <small>{completed?completed+' из 24 миссий':'Игра на Python'}</small></span>
+          <ArrowUpRight size={18} aria-hidden="true"/>
+        </button>
         <h1>Учись писать<br/>код, <em>играя<svg viewBox="0 0 230 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16Q91 -1 225 8Q173 7 95 15"/></svg></em></h1>
         <p>Освой Python, решай головоломки и оживляй 3D‑миры. Всё прямо в браузере.</p>
         <div className="atlas-actions">

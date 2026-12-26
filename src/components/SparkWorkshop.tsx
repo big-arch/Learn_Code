@@ -9,6 +9,9 @@ export interface SparkState {
   playing:boolean
   motion:boolean
   stepIndex:number
+  marker?:{label:string;text:string;old?:string}|null
+  coins?:number
+  restingCoins?:number
 }
 const stations = ['input','memory','output'] as const
 const names = ['Ввод','Память','Вывод']
@@ -79,6 +82,17 @@ function makeWorkshop(scene: THREE.Scene) {
     const reflection=flare(p,tint,0,-.175,.48,2.57,.63)
     return {p,light,pulse,reflection,tint}
   })
+  // The left pedestal is free when Spark is in the centre. Keep the small
+  // stacks physically separate from the robot and below the readout.
+  const pile=group(pads[0].p,0,.188)
+  const coins=Array.from({length:12},(_,i)=>{
+    const coin=group(pile,(i%3-1)*.011)
+    disk(coin,gold,0,0,0,.28,.061)
+    disk(coin,sunshine,0,.013,0,.283,.031)
+    disk(coin,sunshine,0,.030,0,.232,.005)
+    return coin
+  })
+  let lastStep=-1,landing=0
   const bot=group(scene),torso=group(bot,0,-.421)
   disk(torso,black,0,-.392,0,.32,.11)
   disk(torso,steel,0,-.488,0,.266,.097)
@@ -136,7 +150,7 @@ function makeWorkshop(scene: THREE.Scene) {
     const where=s.station===null?1:stations.indexOf(s.station)
     const dx=halfWidth*.597
     const target=(where-1)*dx
-    const moving=Math.abs(bot.position.x-target)>.055
+    const moving=animate&&Math.abs(bot.position.x-target)>.055
     const won=s.signal==='complete',error=s.signal==='error'
     const light=won?'#85ffc4':error?'#ff9284':'#70faff'
     neon.color.set(light)
@@ -145,6 +159,17 @@ function makeWorkshop(scene: THREE.Scene) {
     jet.material.color.set(light)
     bot.position.x=animate?THREE.MathUtils.damp(bot.position.x,target,9,dt):target
     bot.position.y=animate?.051*Math.sin(elapsed*2.45):0
+    const showPile=Boolean(s.coins)&&s.station!=='input'&&bot.position.x+dx>1.49
+    if(lastStep!==s.stepIndex||!pile.visible)landing=elapsed
+    lastStep=s.stepIndex
+    pile.visible=showPile
+    if(showPile){
+      const drop=animate?Math.max(0,1-(elapsed-landing)/.24):0
+      coins.forEach((coin,i)=>{
+        coin.visible=i<(s.coins??0)
+        coin.position.y=i*.065+(i<(s.restingCoins??0)?0:(.08+i*.006)*drop*drop)
+      })
+    }
     bot.rotation.y=-(bot.position.x/dx)*.36+(animate?.092*Math.sin(elapsed*1.5):0)
     bot.rotation.z=THREE.MathUtils.clamp((bot.position.x-target)*.104,-.19,.19)
     head.rotation.z=error?-.175:won?.092:animate?Math.sin(elapsed*2.16)*.043:0
@@ -245,7 +270,15 @@ export function SparkWorkshop({state}:{state:SparkState}) {
   return <div className="workshop-visual spark-window">
     <div className="spark-lab" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'workshop/lab.webp)'}}>
       <div ref={host} className="workshop-canvas" role="img" aria-label={state.station?'Искра показывает этап «'+names[stations.indexOf(state.station)]+'»':'Искра ждёт запуска программы'} hidden={failed}/>
-      {failed&&<p className="workshop-fallback">3D недоступно. Разбор строк, значений и вывода работает ниже.</p>}
+      {state.marker&&!failed&&<div className="spark-marker" aria-hidden="true" key={state.stepIndex} data-for={state.station} data-moving={state.motion} data-coins={state.coins}>
+        <span>{state.marker.label}</span>
+        <div>{state.marker.old&&<small>{state.marker.old} →</small>}<strong>{state.marker.text}</strong></div>
+      </div>}
+      {failed&&<div className="workshop-fallback">
+        {state.marker?<strong>{state.marker.label} · {state.marker.old&&state.marker.old+' → '}{state.marker.text}</strong>:<strong>Разбор без 3D</strong>}
+        {state.coins!==undefined&&<div className="spark-flat-coins" aria-hidden="true">{Array.from({length:state.coins},(_,i)=><i key={i}/>)}</div>}
+        <span>3D недоступно. Разбор строк и значений работает ниже.</span>
+      </div>}
     </div>
     <div className="workshop-stations">{stations.map((id,i)=><span key={id} data-station={id} aria-current={state.station===id?'step':undefined}>{names[i]}</span>)}</div>
   </div>

@@ -1,0 +1,33 @@
+.voyage-sea{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:22px;width:100%;
+  aspect-ratio:3/2;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));
+  background:#0d546a;align-self:start;container-type:inline-size
+}
+.voyage-water,.voyage-water :is(canvas,img){
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:cover
+}
+.voyage-water{z-index:-1}
+.voyage-sea button{
+  position:relative;min-height:44px;padding:0;border:0;background:none;outline:none;
+  display:flex;align-items:flex-end;justify-content:center
+}
+.voyage-sea button > span{
+  position:absolute;top:82%;translate:0 -50%;
+  display:grid;place-items:center;width:clamp(30px,5.3cqw,48px);aspect-ratio:1;
+  border-radius:50%;font:700 clamp(13px,2.1cqw,18px) var(--font-mono);
+  border:2px solid #ffe6ad;background:#0e2136ed;color:white;box-shadow:0 4px 9px #02182eb5;
+  transition:scale .19s ease, background-color .2s
+}
+.voyage-sea button.voyage-cleared > span{background:#105444;border-color:#a2ffc9}
+.voyage-sea .voyage-cleared svg{
+  position:absolute;right:-19%;top:-15%;width:50%;height:50%;padding:1px;
+  background:#a4ffbe;color:#082b22;border-radius:50%
+}
+.voyage-sea button[aria-pressed=true]>span{background:#ffda80;border-color:#fff6d9;color:#251407;box-shadow:0 0 0 3px #33190984,0 3px 11px #152536bd}
+.voyage-sea button:focus-visible>span{outline:3px solid white;outline-offset:4px}
+@media (hover:hover){
+  .voyage-sea button:hover>span{scale:1.075;border-color:#fff}
+}
+@container (max-width:420px){
+  .voyage-sea button>span{top:78%}
+}

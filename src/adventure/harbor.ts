@@ -322,6 +322,21 @@ export function makeHarbor(scene: THREE.Scene, batch:ReturnType<typeof modelKit>
   boatKit.bake()
   sailboat.position.set(-11.22,-.399,7.8)
   sailboat.rotation.y=-.62
+  // The rescue ship uses the existing hull and curved canvas. Keep its keel
+  // offshore, with the signal attached to the mast as the deck rocks.
+  const polaris=sailboat.clone()
+  polaris.name='polaris'
+  polaris.position.set(10.35,-.399,-10.75)
+  polaris.rotation.y=-.96
+  polaris.visible=false
+  const signal=new THREE.Mesh(new THREE.SphereGeometry(.128,16,12),new THREE.MeshBasicMaterial({color:0xfffddc}))
+  signal.position.y=3.21
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xffcf60,transparent:true,depthWrite:false}))
+  signal.add(halo)
+  polaris.add(signal)
+  scene.add(polaris)
+  // Three short pulses, three long, three short. Only the small halo changes.
+  const pulse='1010100011101110111000101010000000'
   // The yellow flowers lead to the locked gate. The passable road exactly follows world.ts.
   for(const side of [-1,1]){
     for(let i=0;i<13;i++) {
@@ -407,6 +422,13 @@ export function makeHarbor(scene: THREE.Scene, batch:ReturnType<typeof modelKit>
     waterMaterial.uniforms.time.value=time
     sailboat.position.y=-.399+.061*Math.sin(time*1.7)
     sailboat.rotation.z=.073*Math.sin(time*1.45)
+    if(polaris.visible){
+      polaris.position.y=-.399+.056*Math.sin(time*1.54)
+      polaris.rotation.z=.06*Math.sin(time*1.34)
+      const beat=pulse[Math.floor(time*3.5)%pulse.length]==='1'
+      halo.scale.setScalar(beat?.37:.21)
+      halo.material.opacity=beat?.56:.21
+    }
     smoke.forEach((puff,i)=>{
       const f=(time*.27+i/6)%1
       puff.position.x=(i%2?-10.9:-6.7)+f*f*.83
@@ -415,5 +437,5 @@ export function makeHarbor(scene: THREE.Scene, batch:ReturnType<typeof modelKit>
       puff.material.opacity=.74*(1-f)
     })
   }
-  return {tide,gate,bridge,beacon,lamp,windows,smoke,field}
+  return {tide,gate,bridge,beacon,lamp,windows,smoke,field,polaris}
 }
