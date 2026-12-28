@@ -1,6 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" fill="none">
-  <path d="M12 12 3 22l9 10M36 12l9 10-9 10" stroke="#ffda78" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m24 5 10 6-10 6-10-6z" fill="#fff2b2"/>
-  <path d="m14 11 10 6v21l-10-6z" fill="#ffcd5c"/>
-  <path d="m34 11-10 6v21l10-6z" fill="#f1983e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>КодАрена · Искра</title>
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2=".22" y2="1">
+      <stop stop-color="#fff399"/>
+      <stop offset=".28" stop-color="#ffdb47"/>
+      <stop offset=".75" stop-color="#ffac0d"/>
+      <stop offset="1" stop-color="#ee690b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#23385e"/>
+      <stop offset=".58" stop-color="#0b1636"/>
+      <stop offset="1" stop-color="#0d0d27"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f8ffff"/>
+      <stop offset=".58" stop-color="#80fffb"/>
+      <stop offset="1" stop-color="#23d7ff"/>
+    </linearGradient>
+    <path id="eyes" d="m22.6 31-5.7 5.4 5.7 5.4M41.4 31l5.7 5.4-5.7 5.4"/>
+  </defs>
+  <style>
+    #tiny {display:none}
+    @media(max-width:24px) {
+      #portrait {display:none}
+      #tiny {display:inline}
+    }
+  </style>
+  <g id="portrait" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 19V8" stroke="#14182c" stroke-width="7"/>
+    <path d="M32 17V8" stroke="#78e6ff" stroke-width="3"/>
+    <path d="M32 1.3c1.5 4.1 2.6 5.2 6.7 6.7-4.1 1.5-5.2 2.6-6.7 6.7-1.5-4.1-2.6-5.2-6.7-6.7C29.4 6.5 30.5 5.4 32 1.3Z" fill="url(#ice)" stroke="#10162c" stroke-width="1.8"/>
+    <rect x="1" y="27" width="62" height="22" rx="6" fill="url(#shell)" stroke="#10132c" stroke-width="2"/>
+    <path d="M4 33v7m56-7v7" stroke="#fff6b9" stroke-width="2"/>
+    <rect x="5" y="14" width="54" height="46" rx="16" fill="url(#shell)" stroke="#121329" stroke-width="2.4"/>
+    <path d="M9 27q2-10 15-10h16q10 0 14 7" stroke="#fffabf" stroke-width="2.5"/>
+    <rect x="9" y="22" width="46" height="32" rx="12" fill="#ffcd46"/>
+    <rect x="9" y="21" width="46" height="32" rx="12" fill="url(#glass)" stroke="#61371d" stroke-width="1.1"/>
+    <path d="M13 31q2-7 10-7h18q5 0 8 3" stroke="#5b78aa" stroke-width="1.5"/>
+    <use href="#eyes" stroke="#0bc3ff" stroke-width="8" opacity=".18"/>
+    <use href="#eyes" stroke="url(#ice)" stroke-width="4.8"/>
+    <path d="M28.3 43.5q3.7 4.8 7.4 0" stroke="#83fff3" stroke-width="2.9"/>
+    <path d="M27 56.5h10" stroke="#ffd361" stroke-width="1.8"/>
+  </g>
+  <!-- Optical-size version. The visor and chevrons snap to the 16 px grid. -->
+  <g id="tiny">
+    <path d="M28 17V7h8v10" fill="#00bcdb" stroke="#0f1730" stroke-width="2"/>
+    <rect x="25" y="1" width="14" height="12" rx="6" fill="#5ffffa" stroke="#10223a" stroke-width="2"/>
+    <rect x="1" y="13" width="62" height="46" rx="14" fill="url(#shell)" stroke="#552c18" stroke-width="2"/>
+    <rect x="8" y="21" width="48" height="30" rx="10" fill="#09152b"/>
+    <path d="m23 29-7 7 7 7m18-14 7 7-7 7" stroke="#83ffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
 </svg>

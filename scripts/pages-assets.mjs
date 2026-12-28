@@ -1,6 +1,6 @@
 // A tab can stay open through a deployment. Its lazy imports and Python worker
-// still point at the previous build. Publish exactly one generation of those
-// hashed files alongside the new ones, without changing any of the new URLs.
+// still point at an earlier build. Keep two previous builds to cover two
+// releases in quick succession without changing any of the new URLs.
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -16,7 +16,7 @@ export async function writeManifest(dir) {
   for(const name of (await readdir(join(dir,'assets'))).sort()){
     if(validName.test(name))files[name]=digest(await readFile(join(dir,'assets',name)))
   }
-  // Always written before retaining old files so they expire on the next deploy.
+  // Publish the current files only. Never merge the histories into this set.
   await writeFile(join(dir,'site-assets.json'),JSON.stringify(files,null,2)+'\n')
   return files
 }
@@ -37,14 +37,22 @@ export async function keepPrevious(dir,current,previous,load) {
   return missing.length
 }
 
+export async function bridgeReleases(dir,current,previous,older,load) {
+  const last=await keepPrevious(dir,current,previous,load)
+  const penultimate=await keepPrevious(dir,{...current,...previous},older,load)
+  await writeFile(join(dir,'site-previous.json'),JSON.stringify(previous,null,2)+'\n')
+  return last+penultimate
+}
+
 async function download(file) {
+  const manifest=file==='site-assets.json'||file==='site-previous.json'
   for(let attempt=0;attempt<3;attempt++){
     try {
       const response=await fetch(site+file,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)})
-      if(response.status===404&&file==='site-assets.json')return null
+      if(response.status===404&&manifest)return null
       if(!response.ok)throw Error('HTTP '+response.status+' for '+file)
       const bytes=Buffer.from(await response.arrayBuffer())
-      if(bytes.length>(file==='site-assets.json'?32_000:3_000_000))throw Error('Unexpected size for '+file)
+      if(bytes.length>(manifest?32_000:3_000_000))throw Error('Unexpected size for '+file)
       return bytes
     } catch(error){
       if(attempt===2)throw error
@@ -59,9 +67,13 @@ if (process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_REPOSITORY==='big-arch/Learn_Code'&&
     process.env.GITHUB_REF==='refs/heads/main'&&process.env.GITHUB_WORKFLOW==='Publish website'){
     const manifest=await download('site-assets.json')
-    // Release 36870d3 was deployed before the manifest was introduced.
-    const previous=JSON.parse(manifest??await readFile(new URL('./pages-36870d3.json',import.meta.url)))
-    const count=await keepPrevious(dir,current,previous,download)
+    // The initial release predates both manifests. Its successor published
+    // site-assets.json and kept the initial files, but did not list them.
+    const bootstrap=JSON.parse(await readFile(new URL('./pages-36870d3.json',import.meta.url)))
+    const previous=manifest?JSON.parse(manifest):bootstrap
+    const history=manifest?await download('site-previous.json'):null
+    const older=history?JSON.parse(history):Object.hasOwn(previous,'index-XZTBv-C4.js')?bootstrap:{}
+    const count=await bridgeReleases(dir,current,previous,older,download)
     console.log('Kept '+count+' previous assets for open tabs.')
   }
 }

@@ -14,8 +14,10 @@
 }
 .atlas-bar-inner {position:relative;display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;max-width:1728px;margin:auto;padding:0 var(--page-pad)}
 .atlas-brand {display:inline-flex;align-items:center;white-space:nowrap;font:800 24px/1.1 var(--font-display);letter-spacing:-1.35px;background:none;border:0;padding:0;min-height:44px}
-.atlas-brand img {margin-right:10px;transition:transform .35s ease}
-.atlas-brand:hover img {transform:rotate(-12deg) scale(1.07)}
+.atlas-brand img {margin-right:10px;height:auto;transition:transform .22s ease-out}
+.atlas-brand:is(:hover,:focus-visible) img {transform:rotate(-9deg) scale(1.07)}
+.atlas-shell[data-motion=off] .atlas-brand img {transition:none;transform:none}
+@media(prefers-reduced-motion:reduce) {.atlas-shell .atlas-brand img {transition:none;transform:none}}
 .atlas-brand span {color:var(--lime)}
 .atlas-nav,.atlas-tools,.atlas-nav button,.atlas-tools button.atlas-tool,.atlas-account {display:flex;align-items:center;justify-content:center}
 .atlas-tools {gap:10px}

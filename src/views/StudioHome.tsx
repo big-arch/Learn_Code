@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, Bookmark, Check, ChevronDown, Code2, Gamepad2, Globe2, GraduationCap, LayoutGrid, Maximize2, Minimize2, Pause, Play, Shuffle, X } from 'lucide-react'
-import { AtlasSphere } from '../components/AtlasSphere'
+import { ArrowRight, ArrowUpRight, Bookmark, Check, ChevronDown, Code2, Gamepad2, GraduationCap, X } from 'lucide-react'
+import { HomeTutor } from './iskra/HomeTutor'
 import { LearningPath } from '../components/LearningPath'
 import { atlasItems, featured } from '../data/atlas'
 import type { Destination } from '../data/atlas'
@@ -28,78 +28,19 @@ const resources=Array.from(new Map([...atlasItems,...featured].map(d=>[d.id,d]))
 
 function Modal({title,close,children}:{title:string;close:()=>void;children:ReactNode}) {
   const ref=useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const el=ref.current!
+    const opener=document.activeElement
     el.showModal()
-    return()=>el.close()
+    return()=>{
+      el.close()
+      if(opener instanceof HTMLButtonElement&&opener.isConnected)opener.focus({preventScroll:true})
+    }
   },[])
   return <dialog className="atlas-detail" aria-label={title} ref={ref}
     onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
     <div><button type="button" className="atlas-close" aria-label="Закрыть карточку" onClick={close}><X size={21}/></button>{children}</div>
   </dialog>
-}
-
-function shuffleTiles(){
-  const next=atlasItems.slice()
-  for(let i=next.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1))
-    const swap=next[i]
-    next[i]=next[j]
-    next[j]=swap
-  }
-  return next
-}
-
-function Atlas({onPick,covered}:{onPick:(d:Destination)=>void;covered:boolean}) {
-  const {progress}=useProgress()
-  const [paused,setPaused]=useState(false),[shuffle,setShuffle]=useState(0)
-  const [tiles,setTiles]=useState(atlasItems)
-  function rearrange(){
-    setTiles(shuffleTiles())
-    setShuffle(n=>n+1)
-    setHover(null)
-  }
-  const [hover,setHover]=useState<number|null>(null),[expanded,setExpanded]=useState(false),[grid,setGrid]=useState(false)
-  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const expand=useRef<HTMLButtonElement>(null),stage=useRef<HTMLDivElement>(null)
-  useEffect(()=>{
-    const motion=matchMedia('(prefers-reduced-motion: reduce)')
-    const changed=()=>setReduced(motion.matches)
-    motion.addEventListener('change',changed)
-    return()=>motion.removeEventListener('change',changed)
-  },[])
-  useEffect(()=>{
-    if(!expanded)return
-    const target=stage.current!
-    const header=document.querySelector<HTMLElement>('.atlas-bar')!
-    const sibling=target.previousElementSibling as HTMLElement
-    const below=Array.from(target.parentElement!.parentElement!.children).slice(1) as HTMLElement[]
-    for(const node of [sibling,header,...below])node.inert=true
-    expand.current?.focus({preventScroll:true})
-    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){setExpanded(false);expand.current?.focus({preventScroll:true})}}
-    document.addEventListener('keydown',escape)
-    return()=>{
-      document.removeEventListener('keydown',escape)
-      for(const node of [sibling,header,...below])node.inert=false
-    }
-  },[expanded])
-  const still=reduced||!progress.motion
-  return <div ref={stage} className={'atlas-stage'+(expanded?' atlas-expanded':'')+(grid?' atlas-as-grid':'')} aria-label="Интерактивная карта занятий">
-    {grid?<div className="atlas-grid-list" key={shuffle}>
-      {tiles.map(d=><button type="button" key={d.id} onClick={()=>onPick(d)}><img src={d.image} alt=""/><span>{d.title}</span></button>)}
-    </div>:<div className="atlas-stage-canvas">
-      <AtlasSphere items={atlasItems} paused={paused||covered||still} shuffle={shuffle} zoom={1} onHover={setHover} onSelect={i=>onPick(atlasItems[i])}/>
-    </div>}
-    {!grid&&hover!==null&&<div className="atlas-caption" aria-hidden="true">{atlasItems[hover].title}</div>}
-    <div className="atlas-controls" role="group" aria-label="Управление картой занятий">
-      <button type="button" onClick={()=>{setGrid(!grid);setHover(null)}} title={grid?'Показать сферу':'Показать список'} aria-label={grid?'Показать сферу':'Показать список'}>{grid?<Globe2/>:<LayoutGrid/>}</button>
-      {!grid&&!still&&<button type="button" onClick={()=>setPaused(!paused)} title={paused?'Вращать':'Пауза'} aria-label={paused?'Продолжить вращение':'Остановить вращение'}>{paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/>}</button>}
-      <i/>
-      <button type="button" className="atlas-shuffle" onClick={rearrange}><Shuffle key={shuffle}/><span>Перемешать</span></button>
-      <i/>
-      <button type="button" ref={expand} onClick={()=>setExpanded(!expanded)} title={expanded?'Свернуть':'На весь экран'} aria-label={expanded?'Свернуть карту':'Развернуть карту'}>{expanded?<Minimize2/>:<Maximize2/>}</button>
-    </div>
-  </div>
 }
 
 export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStartMission,onPractice}:Props) {
@@ -139,7 +80,7 @@ export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStar
         </button>
         <button type="button" className="iskra-entry" onClick={()=>onNavigate('iskra')}>
           <img src={import.meta.env.BASE_URL+'iskra.svg'} alt="" width="36" height="36"/>
-          <span>Искра<small>Напарник<span> по Python</span></small></span>
+          <span>Задачи с Искрой<small>3 мини-игры</small></span>
           <ArrowUpRight size={18} aria-hidden="true"/>
         </button>
         </div>
@@ -151,7 +92,7 @@ export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStar
         </div>
         <div className="atlas-assurance"><Check size={16}/> Бесплатно <b/> Без установки <b/> На русском</div>
       </div>
-      <Atlas onPick={setSelected} covered={!!selected}/>
+      <HomeTutor motion={progress.motion&&!selected} completed={progress.completed} onPython={onPython} onNavigate={onNavigate} onPractice={onPractice} onStartMission={onStartMission}/>
     </section>
     <section className="atlas-collection" aria-label="Подборка занятий">
       <div className="atlas-collection-head">
@@ -173,6 +114,20 @@ export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStar
         })}
       </div>
       {items.length===0&&<div className="atlas-empty"><Bookmark size={25}/><p>Здесь будут занятия, которые ты сохранишь на этом устройстве.</p><button type="button" onClick={()=>setFilter('Все')}>Выбрать занятие <ArrowRight size={17}/></button></div>}
+      {(filter==='Курсы'||(filter==='Все'&&more))&&<div className="atlas-directory">
+        {(['python','expedition'] as const).map(view=>{
+          const lessons=atlasItems.filter(d=>d.view===view&&d.index!==undefined)
+          return <details key={view}>
+            <summary>{view==='python'?'Уроки Python':'Миссии орбитальной почты'} <span>{lessons.length}</span><ChevronDown size={18}/></summary>
+            <div className="atlas-grid-list">
+              {lessons.map(d=><button type="button" key={d.id} onClick={()=>setSelected(d)}>
+                <img src={d.image} loading="lazy" alt=""/><span>{d.index!+1}. {d.title}</span>
+                {progress.completed.includes(d.id)&&<Check size={17} aria-label="Пройдено"/>}
+              </button>)}
+            </div>
+          </details>
+        })}
+      </div>}
       {filter==='Все'&&<button type="button" className="atlas-more" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'Свернуть':'Ещё занятия'}<ChevronDown size={18}/></button>}
     </section>
     <LearningPath onPython={()=>onPython()} onGreenhouse={onGreenhouse}/>

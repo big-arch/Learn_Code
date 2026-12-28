@@ -17,7 +17,7 @@ const stations = ['input','memory','output'] as const
 const names = ['Ввод','Память','Вывод']
 const hues = ['#45cfff','#c6a0ff','#ffd264']
 
-function makeWorkshop(scene: THREE.Scene) {
+function makeWorkshop(scene: THREE.Scene,portrait:boolean) {
   const group=(parent:THREE.Object3D,x=0,y=0,z=0)=>{
     const g=new THREE.Group()
     g.position.set(x,y,z)
@@ -41,7 +41,7 @@ function makeWorkshop(scene: THREE.Scene) {
     return obj
   }
   const shell=(p:THREE.Object3D,m:THREE.Material,x:number,y:number,z:number,w:number,h:number,d:number,r:number)=>
-    mesh(p,new RoundedBoxGeometry(w,h,d,3,r),m,x,y,z)
+    mesh(p,new RoundedBoxGeometry(w,h,d,portrait&&w>.7?8:3,r),m,x,y,z)
   const disk=(p:THREE.Object3D,m:THREE.Material,x:number,y:number,z:number,r:number,h:number)=>{
     const part=mesh(p,cylinder,m,x,y,z);part.scale.set(r,h,r);return part
   }
@@ -69,7 +69,7 @@ function makeWorkshop(scene: THREE.Scene) {
     glow.scale.set(w,h,1);glow.position.set(x,y,z);p.add(glow)
     return glow
   }
-  const pads=hues.map(tint=>{
+  const pads=(portrait?[]:hues).map(tint=>{
     const p=group(scene,0,-1.33,0)
     const light=new THREE.MeshBasicMaterial({color:tint})
     disk(p,black,0,0,0,.79,.115)
@@ -84,8 +84,8 @@ function makeWorkshop(scene: THREE.Scene) {
   })
   // The left pedestal is free when Spark is in the centre. Keep the small
   // stacks physically separate from the robot and below the readout.
-  const pile=group(pads[0].p,0,.188)
-  const coins=Array.from({length:12},(_,i)=>{
+  const pile=group(pads[0]?.p??scene,0,.188)
+  const coins=Array.from({length:portrait?0:12},(_,i)=>{
     const coin=group(pile,(i%3-1)*.011)
     disk(coin,gold,0,0,0,.28,.061)
     disk(coin,sunshine,0,.013,0,.283,.031)
@@ -116,13 +116,14 @@ function makeWorkshop(scene: THREE.Scene) {
   shell(head,visor,0,.024,.438,1.595,.965,.849,.371)
   const eyes:THREE.Mesh[]=[]
   const arms:THREE.Group[]=[]
+  let wrist:THREE.Group|undefined
   const eyeGlows:THREE.Sprite[]=[]
   for(const side of [-1,1]){
     const eye=ball(head,neon,side*.293,.087,.861,.097)
     eye.scale.set(.088,.151,.034)
     eyes.push(eye)
     eyeGlows.push(flare(head,'#25f8ff',side*.293,.087,.91,.52,.628))
-    shell(head,blush,.395*side,-.088,.84,.134,.039,.041,.017)
+    shell(head,blush,.395*side,-.088,portrait?.873:.84,.134,.039,.041,.017)
     const ear=group(head,side*.889,.027,-.014)
     ear.rotation.z=-side*Math.PI/2
     disk(ear,steel,0,.001,0,.309,.141)
@@ -134,8 +135,14 @@ function makeWorkshop(scene: THREE.Scene) {
     ball(arm,black,0,0,0,.154)
     shell(arm,gold,0,-.199,0,.273,.43,.322,.132)
     disk(arm,steel,0,-.411,0,.122,.129)
-    shell(arm,porcelain,0,-.582,.027,.312,.312,.344,.126)
-    for(const dx of [-1,1])shell(arm,steel,dx*.09,-.726,.05,.125,.163,.171,.052)
+    // Pivot the waving hand outside the helmet. Raising the entire arm
+    // would push the glove into the visor at the top of the wave.
+    const waving=portrait&&side===1
+    const hand=waving?group(arm,0,-.411):arm
+    if(waving)wrist=hand
+    const offset=waving?.411:0
+    shell(hand,porcelain,0,-.582+offset,.027,.312,.312,.344,.126)
+    for(const dx of [-1,1])shell(hand,steel,dx*.09,-.726+offset,.05,.125,.163,.171,.052)
   }
   const mouth=mesh(head,new THREE.TorusGeometry(.133,.021,8,24,1.96),neon,0,-.069,.877)
   mouth.rotation.z=-Math.PI/2-.98
@@ -144,7 +151,22 @@ function makeWorkshop(scene: THREE.Scene) {
   disk(head,steel,0,.79,0,.031,.296)
   ball(head,neon,0,.969,0,.096)
   const signal=flare(head,'#75eaff',0,.972,.04,.526,.53)
-  const burst=Array.from({length:12},(_,i)=>mesh(bot,new THREE.OctahedronGeometry(.06),i%2?neon:porcelain,0,0,0))
+  const burst=Array.from({length:portrait?0:12},(_,i)=>mesh(bot,new THREE.OctahedronGeometry(.06),i%2?neon:porcelain,0,0,0))
+  // A close portrait shares the workshop rig. No bench or lesson props.
+  const look=new THREE.Vector2()
+  if(portrait){
+    gold.roughness=.34
+    visor.roughness=.43
+    // The face stays towards the camera. A camera-facing sprite would
+    // otherwise cut through its curved visor when the head looks sideways.
+    for(const glow of eyeGlows)glow.material.depthTest=false
+    const reflection=flare(scene,'#44dffd',0,-1.32,.05,2.22,.19)
+    reflection.material.opacity=.54
+    for(const eye of eyes){
+      const indicator=ball(eye,ice,-.26,.34,.93,1)
+      indicator.scale.set(.195,.114,.085)
+    }
+  }
 
   function pose(s:SparkState, elapsed:number, dt:number, halfWidth:number, animate:boolean){
     const where=s.station===null?1:stations.indexOf(s.station)
@@ -182,6 +204,19 @@ function makeWorkshop(scene: THREE.Scene) {
       arm.rotation.z=(i?1:-1)*(reach+(animate?.139*Math.sin(elapsed*3+i):0))
       arm.rotation.x=-.14
     })
+    if(portrait){
+      const idle=animate?Math.sin(elapsed*1.65):0
+      const wave=animate?Math.max(0,Math.cos((elapsed-2.65)*.85))**4:0
+      bot.rotation.y=-.20+idle*.045
+      bot.rotation.z=-.048+idle*.03
+      head.rotation.z=.075+idle*.035
+      head.rotation.y=animate?THREE.MathUtils.damp(head.rotation.y,.08+look.x*.28,6,dt):.08
+      head.rotation.x=animate?THREE.MathUtils.damp(head.rotation.x,.015+look.y*.18+(s.playing?.21:0),6,dt):.015
+      arms[0].rotation.z=-.59+idle*.1
+      arms[1].rotation.x=s.playing?-.82:-.49
+      arms[1].rotation.z=s.playing?.81:1.39+wave*.08
+      if(wrist)wrist.rotation.z=s.playing?.18:.61+wave*(.2+.25*Math.sin(elapsed*10))
+    }
     pads.forEach((pad,i)=>{
       pad.p.position.x=(i-1)*dx
       const active=s.station!==null&&i===where
@@ -197,10 +232,10 @@ function makeWorkshop(scene: THREE.Scene) {
       part.scale.set(.65,1.77,.65)
     })
   }
-  return {pose,haloTexture}
+  return {pose,haloTexture,look}
 }
 
-export function SparkWorkshop({state}:{state:SparkState}) {
+export function SparkWorkshop({state,portrait=false}:{state:SparkState;portrait?:boolean}) {
   const host=useRef<HTMLDivElement>(null)
   const live=useRef(state), wake=useRef<()=>void>(()=>{})
   const [failed,setFailed]=useState(false)
@@ -221,11 +256,22 @@ export function SparkWorkshop({state}:{state:SparkState}) {
     renderer.domElement.setAttribute('aria-hidden','true')
     const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-4,4,2,-2,.1,80)
     camera.position.set(0,3.13,12);camera.lookAt(0,0,0)
+    if(portrait){camera.position.set(0,1.56,12);camera.lookAt(0,.145,0)}
     scene.add(new THREE.HemisphereLight('#fffcff','#8cc6ff',1.58))
     const key=new THREE.DirectionalLight('#fff6dc',2.64); key.position.set(-3,6,4);scene.add(key)
     const rim=new THREE.DirectionalLight('#4eaeff',4.82);rim.position.set(3,6,-4);scene.add(rim)
     const fill=new THREE.DirectionalLight('#ff945b',1.4);fill.position.set(-5,-1,1);scene.add(fill)
-    const {pose,haloTexture}=makeWorkshop(scene)
+    const {pose,haloTexture,look}=makeWorkshop(scene,portrait)
+    const follow=(event:PointerEvent)=>{
+      if(!live.current.motion||event.pointerType!=='mouse')return
+      const bounds=el.getBoundingClientRect()
+      look.set(2*(event.clientX-bounds.left)/bounds.width-1,2*(event.clientY-bounds.top)/bounds.height-1)
+    }
+    const reset=()=>look.set(0,0)
+    if(portrait){
+      el.addEventListener('pointermove',follow)
+      el.addEventListener('pointerleave',reset)
+    }
     let raf=0,last=0,elapsed=2,visible=true,lost=false,disposed=false
     const render=(now:number)=>{
       raf=0
@@ -244,14 +290,14 @@ export function SparkWorkshop({state}:{state:SparkState}) {
     const resize=()=>{
       const w=el.clientWidth,h=el.clientHeight
       if(!w||!h)return
-      const halfWidth=Math.max(3.17,1.94*w/h)
+      const halfWidth=portrait?Math.max(1.68,1.72*w/h):Math.max(3.17,1.94*w/h)
       camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfWidth*h/w;camera.bottom=-camera.top
       camera.updateProjectionMatrix()
       renderer.setSize(w,h,false);start()
     }
     const observer=new ResizeObserver(resize);observer.observe(el)
     const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start()});intersection.observe(el)
-    const onLost=(e:Event)=>{e.preventDefault();lost=true;if(raf)cancelAnimationFrame(raf);setFailed(true)}
+    const onLost=(e:Event)=>{e.preventDefault();lost=true;if(raf)cancelAnimationFrame(raf);renderer.domElement.style.display='none';setFailed(true)}
     document.addEventListener('visibilitychange',start)
     renderer.domElement.addEventListener('webglcontextlost',onLost)
     resize()
@@ -259,6 +305,8 @@ export function SparkWorkshop({state}:{state:SparkState}) {
       disposed=true;wake.current=()=>{}
       if(raf)cancelAnimationFrame(raf)
       observer.disconnect();intersection.disconnect()
+      el.removeEventListener('pointermove',follow)
+      el.removeEventListener('pointerleave',reset)
       document.removeEventListener('visibilitychange',start)
       renderer.domElement.removeEventListener('webglcontextlost',onLost)
       const geometries=new Set<THREE.BufferGeometry>(), materials=new Set<THREE.Material>()
@@ -271,7 +319,10 @@ export function SparkWorkshop({state}:{state:SparkState}) {
       geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())
       haloTexture.dispose();renderer.dispose();renderer.domElement.remove()
     }
-  },[])
+  },[portrait])
+  if(portrait)return <div className="spark-portrait" ref={host} aria-hidden="true">
+    {failed&&<img alt="" src={import.meta.env.BASE_URL+'workshop/iskra.webp'}/>}
+  </div>
   return <div className="workshop-visual spark-window">
     <div className="spark-lab" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'workshop/lab.webp)'}}>
       <div ref={host} className="workshop-canvas" role="img" aria-label={state.station?'Искра показывает этап «'+names[stations.indexOf(state.station)]+'»':'Искра ждёт запуска программы'} hidden={failed}/>

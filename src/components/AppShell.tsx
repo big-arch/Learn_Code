@@ -53,7 +53,7 @@ export function AppShell({ view, onNavigate, onOpenPalette, children }: {
       <header className="topbar atlas-bar" ref={header}>
         <div className="atlas-bar-inner">
           <button className="atlas-brand" type="button" onClick={()=>go('home')} aria-label="КОД:АРЕНА — на главную">
-            <img src={import.meta.env.BASE_URL+'favicon.svg'} alt="" width="43" height="40"/>Код<span>Арена</span>
+            <img src={import.meta.env.BASE_URL+'iskra.svg'} alt="" width="44" height="44"/>Код<span>Арена</span>
           </button>
           <nav className="atlas-nav" aria-label="Основная навигация">
             {sections.filter(([id])=>mainLinks.includes(id)&&id!=='progress').map(([id,label])=>
