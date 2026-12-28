@@ -15,7 +15,7 @@ db.exec('PRAGMA busy_timeout = 5000')
 const get = db.prepare('SELECT state_json FROM learner_progress WHERE profile_hash = ?')
 const save = db.prepare("INSERT INTO learner_progress(profile_hash,state_json) VALUES(?,?) ON CONFLICT(profile_hash) DO UPDATE SET state_json=excluded.state_json, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')")
 const dist = resolve(root, 'dist')
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' }
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.zip': 'application/zip', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' }
 const missionIds = ['python-first-contact','csharp-gate-protocol','go-cloud-runner','javascript-neon-route','html-interface-awakening','css-frog-signal','python-repeat','javascript-repeat','csharp-repeat','go-repeat','html-first-link','css-center']
 const pythonCourse = JSON.parse(readFileSync(resolve(root, 'src/data/python-course.json'), 'utf8'))
 missionIds.push(...pythonCourse.lessons.flatMap(l => [l.id, l.id + '-quiz']))

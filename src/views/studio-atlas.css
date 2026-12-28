@@ -3,6 +3,30 @@ body:has(.atlas-expanded, .atlas-detail[open]) {overflow:hidden}
 .atlas-hero {position:relative;display:grid;grid-template-columns:48% 52%;align-items:center;min-height:clamp(540px,min(45vw,75vh),765px);padding-block:2px 6px}
 .atlas-intro {position:relative;z-index:1;padding:28px 0 30px;pointer-events:none}
 .atlas-intro>* {pointer-events:auto}
+.atlas-quick-start {display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;width:fit-content}
+.atlas-quick-start .iskra-entry {display:flex;align-items:center;gap:10px;border:1px solid #806437;border-radius:16px;background:linear-gradient(105deg,#382e20,#221f23);padding:5px 13px 5px 10px;min-height:50px;color:#fff2ce;font:800 clamp(14px,1.05vw,17px)/1.4 var(--font-display);text-align:left}
+.atlas-quick-start .iskra-entry:hover {border-color:#ffd579;box-shadow:0 0 24px #ffc15a22}
+.iskra-entry small {font-size:13px;font-weight:600;color:#f6d38c;display:block}
+@media(max-width:1080px) {
+  .atlas-quick-start button>svg {display:none}
+  .atlas-quick-start .iskra-entry small {font-size:12px}
+  .atlas-quick-start .iskra-entry {gap:7px;padding:5px 10px}
+}
+@media(max-width:790px) {
+  .atlas-quick-start {margin-inline:auto;justify-content:center}
+  .atlas-intro .atlas-quick-start button.polaris-entry {margin:0}
+}
+@media(max-width:460px) {
+  .atlas-quick-start {gap:7px;display:grid;width:100%;grid-template-columns:1fr 1fr}
+  .atlas-intro .atlas-quick-start button:is(.polaris-entry,.iskra-entry) {width:100%;justify-content:center;gap:7px;font-size:13px;padding:5px;line-height:1.34}
+  .atlas-quick-start button img {width:30px;height:30px}
+  .atlas-quick-start button small {font-size:11.5px}
+}
+@media(max-width:378px) {
+  .atlas-quick-start .polaris-entry img {display:none}
+  .atlas-quick-start button.iskra-entry img {width:26px;height:26px}
+  .atlas-quick-start .iskra-entry small span {display:none}
+}
 .atlas-kicker {display:flex;gap:11px;align-items:center;color:#e4e1d9;font-weight:600;font-size:clamp(14px,1.05vw,17px);line-height:1.4}
 .atlas-kicker>span {width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px #ffdc8614,0 0 17px #ffda7370;animation:atlas-signal 3s ease-in-out infinite}
 @keyframes atlas-signal {50% {box-shadow:0 0 0 8px #ffdc8605,0 0 19px #ffda7340}}

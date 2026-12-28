@@ -55,5 +55,15 @@ test('SQLite API: validation, isolation, persistence and static hosting', async 
     })
     await t.test('practice route achievements and two-file drafts roundtrip',async()=>{const lessons=JSON.parse(readFileSync('src/data/practice-lessons.json','utf8'));const last=lessons.at(-1);const s={...state,xp:900,completed:lessons.map(l=>l.id),drafts:{[last.id]:JSON.stringify({html:last.solutionHtml,css:last.solutionCss})}};assert.equal((await put(s)).status,200);assert.deepEqual((await (await fetch(origin+'/api/progress',{headers})).json()).progress,s);await put(state)})
     await t.test('SPA and missing assets',async()=>{ assert.equal((await fetch(origin+'/')).status,200); assert.equal((await fetch(origin+'/some-route')).status,200); assert.equal((await fetch(origin+'/assets/not-real.js')).status,404) })
+    await t.test('browser and home screen icons have valid links and MIME types',async()=>{
+      const page=await (await fetch(origin+'/')).text()
+      for (const [file,type] of [['iskra.ico','image/x-icon'],['iskra.svg','image/svg+xml'],['iskra-touch.png','image/png']]) {
+        assert.ok(page.includes('href="/'+file+'"'), 'Missing icon link for '+file)
+        const response=await fetch(origin+'/'+file)
+        assert.equal(response.status,200)
+        assert.equal(response.headers.get('content-type'),type)
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()),readFileSync('public/'+file))
+      }
+    })
   } finally { await stop(); rmSync(dir,{recursive:true,force:true}) }
 })

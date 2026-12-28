@@ -209,7 +209,12 @@ export function SparkWorkshop({state}:{state:SparkState}) {
     const el=host.current
     if(!el)return
     let renderer:THREE.WebGLRenderer
-    try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}
+    try{
+      const canvas=document.createElement('canvas')
+      const context=canvas.getContext('webgl2',{antialias:true,alpha:true})
+      if(!context)throw new Error('WebGL2')
+      renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:true})
+    }
     catch{queueMicrotask(()=>setFailed(true));return}
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2))
     el.appendChild(renderer.domElement)
@@ -277,7 +282,7 @@ export function SparkWorkshop({state}:{state:SparkState}) {
       {failed&&<div className="workshop-fallback">
         {state.marker?<strong>{state.marker.label} · {state.marker.old&&state.marker.old+' → '}{state.marker.text}</strong>:<strong>Разбор без 3D</strong>}
         {state.coins!==undefined&&<div className="spark-flat-coins" aria-hidden="true">{Array.from({length:state.coins},(_,i)=><i key={i}/>)}</div>}
-        <span>3D недоступно. Разбор строк и значений работает ниже.</span>
+        <span>Все шаги программы доступны в 2D.</span>
       </div>}
     </div>
     <div className="workshop-stations">{stations.map((id,i)=><span key={id} data-station={id} aria-current={state.station===id?'step':undefined}>{names[i]}</span>)}</div>

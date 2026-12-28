@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build --configLoader runner",
     "prebuild:pages": "npm run prepare:python",
     "build:pages": "tsc -b && vite build --mode pages --outDir dist-pages --configLoader runner",
+    "postbuild:pages": "node scripts/pages-assets.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "start": "node server/index.mjs",
@@ -23,7 +24,7 @@
     "test:practice": "node --test qa/practice.test.mjs",
     "test:world": "node --experimental-strip-types --test qa/adventure-world.test.mjs qa/voyage-sea-route.test.mjs",
     "test:python": "node --experimental-strip-types --test qa/python.test.mjs qa/expedition.test.mjs qa/voyage.test.mjs qa/detective.test.mjs qa/simulator.test.mjs",
-    "test:api": "node --test qa/api.test.mjs"
+    "test:api": "node --test qa/api.test.mjs qa/pages-assets.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.3",

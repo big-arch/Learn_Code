@@ -7,10 +7,42 @@
     <meta name="description" content="КОД:АРЕНА — бесплатное изучение Python, C#, Go, JavaScript, HTML и CSS через игровые миссии и живой 3D-мир." />
     <link rel="preload" href="/fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin />
     <title>КОД:АРЕНА — программирование через игру</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="/iskra.ico" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/iskra.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/iskra-touch.png" />
+    <style>
+      html { background: #0c0c0f; }
+      .arena-unavailable { padding: 36px 18px; max-width: 570px; margin: 10vh auto; color: #f9f8f2; text-align: center; font: 16px/1.6 Manrope, system-ui, sans-serif; }
+      .arena-unavailable h1 { font: 750 28px/1.25 Manrope, system-ui, sans-serif; margin: 12px 0; }
+      .arena-unavailable button { color: #281b03; font: 700 16px/1.4 Manrope, system-ui, sans-serif; padding: 12px 19px; background: #ffda80; border-radius: 16px; border: 0; margin: 14px 5px; cursor: pointer; }
+      .arena-unavailable button+button { background: #2c2d34; color: #f4f3ef; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="arena-unavailable" role="status" id="arena-start">
+        <img src="/iskra.svg" width="54" height="54" style="display:inline-block" alt="" />
+        <h1>КодАрена</h1>
+        <noscript>Включи JavaScript в браузере и обнови страницу, чтобы открыть уроки.</noscript>
+      </div>
+    </div>
+    <script>
+      // This message works even if the application bundle could not load.
+      {
+        const boot = document.getElementById('arena-start')
+        const message = document.createElement('p')
+        message.textContent = 'Загружаем занятия…'
+        boot.append(message)
+        setTimeout(() => {
+          if (!boot.isConnected) return
+          message.textContent = 'Загрузка занимает больше времени, чем обычно. Проверь соединение или попробуй ещё раз.'
+          const retry = document.createElement('button')
+          retry.textContent = 'Обновить страницу'
+          retry.onclick = () => location.reload()
+          boot.append(retry)
+        }, 9000)
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

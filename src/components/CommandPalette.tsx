@@ -14,6 +14,7 @@ interface CommandPaletteProps {
 
 const views: { id: ViewId; label: string }[] = [
   { id: 'voyage', label: 'Курс на Полярис — архипелаг и 24 миссии Python' },
+  { id: 'iskra', label: 'Искра — напарник по Python, подсказки и отладка по шагам' },
   { id: 'detective', label: 'Детектив кода — найди и исправь ошибки Python' },
   { id: 'expedition', label: 'Орбитальная почта — 6 игровых уроков Python' },
   { id: 'greenhouse', label: 'Умная теплица — условия Python, логика и повторение' },

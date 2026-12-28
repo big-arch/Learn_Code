@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { loadPyodide } from '../public/python/314.0.7/pyodide.mjs'
 import { simulate } from '../src/lib/simulator.ts'
+import { investigations } from '../src/data/detectiveCases.ts'
 
 const harness=await readFile(new URL('../src/workers/python-harness.py',import.meta.url),'utf8')
 const {lessons}=JSON.parse(await readFile(new URL('../src/data/python-course.json',import.meta.url),'utf8'))
@@ -14,6 +15,33 @@ function recording(code,stdin='',checks=[]){
   const at=index=>simulate(result,code,index)
   return {result,at,frames:result.trace.map((_,i)=>at(i)),final:at(Infinity)}
 }
+
+test('Iskra: all three expression choices match real Python at every step and input',async()=>{
+  const cards=JSON.parse(await readFile(new URL('../src/views/iskra/traces.json',import.meta.url),'utf8'))
+  assert.equal(cards.length,3)
+  for(const [i,variants] of cards.entries()){
+    const task=investigations[i]
+    const target=variants[0].part
+    assert.ok(task.source.includes(target))
+    assert.equal(variants.length,3)
+    let solutions=0
+    for(const {part,traces} of variants){
+      const code=task.source.replace(target,part)
+      assert.equal(traces.length,task.samples.length)
+      let correct=true
+      for(const [j,value] of task.samples.entries()){
+        const {result,frames}=recording(code,String(value))
+        assert.equal(result.error,'')
+        assert.deepEqual(traces[j],frames.map(step=>[
+          step.line,step.rows.filter(r=>r.change!=='removed').map(r=>[r.value.name,r.value.value]),step.output.trim()
+        ]),task.title+' · '+part+' · '+value)
+        if(result.output.trim()!==task.expected(value))correct=false
+      }
+      if(correct)solutions++
+    }
+    assert.equal(solutions,1)
+  }
+})
 
 test('every course solution and demo shows its real terminal output and variables',()=>{
   assert.equal(lessons.length,24)

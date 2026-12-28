@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowUpRight, BarChart3, BookOpen, Check, ChevronDown, Code2, Compass, Gamepad2, Globe2, House, Menu, Orbit, Search, Sparkles, Sprout, UserRound, Ship, ScanSearch, X } from 'lucide-react'
+import { ArrowUpRight, BarChart3, BookOpen, Bot, Check, ChevronDown, Code2, Compass, Gamepad2, Globe2, House, Menu, Orbit, Search, Sparkles, Sprout, UserRound, Ship, ScanSearch, X } from 'lucide-react'
 import { LofiPlayer } from './LofiPlayer'
 import { useAccount } from '../state/useAccount'
 import { useProgress } from '../state/useProgress'
@@ -9,13 +9,13 @@ import type { ViewId } from '../types'
 const sections = [
   ['home','Главная',House], ['courses','Курсы',BookOpen], ['python','Курс Python',Code2],
   ['practice','Практикум',BookOpen], ['progress','Прогресс',BarChart3],
-  ['voyage','Курс на Полярис',Ship], ['detective','Детектив кода',ScanSearch],
+  ['voyage','Курс на Полярис',Ship], ['iskra','Искра · напарник',Bot], ['detective','Детектив кода',ScanSearch],
   ['adventure','Приключение',Compass], ['expedition','Орбитальная почта',Orbit],
   ['greenhouse','Умная теплица',Sprout], ['games','Мастерская',Sparkles],
   ['arena','Арена',Gamepad2], ['research','Справочник',BookOpen], ['map','Карта знаний',Globe2],
 ] as const
 const mainLinks = ['home','courses','practice','progress']
-const gameLinks = ['voyage','detective','adventure','expedition','greenhouse','games','arena']
+const gameLinks = ['voyage','iskra','detective','adventure','expedition','greenhouse','games','arena']
 
 export function AppShell({ view, onNavigate, onOpenPalette, children }: {
   view: ViewId; onNavigate: (view: ViewId) => void; onOpenPalette: () => void; children: ReactNode

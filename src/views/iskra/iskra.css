@@ -1,0 +1,256 @@
+.atlas-shell[data-page=iskra] #main-content{max-width:none;padding:0}
+.iskra-lab *{box-sizing:border-box}
+.iskra-lab{font-family:Manrope,system-ui,sans-serif;color:#f9f9ff;background:#090a10;color-scheme:dark;--gold:#ffd579;--mint:#74ecbc;--muted:#b2b7c9;--text:#ebecf9;--line:#303342;--sky:#91dafb;--lilac:#c8b4ff;--mono:var(--font-mono);font-synthesis:none}
+.iskra-lab{margin:0;min-width:280px;min-height:calc(100dvh - var(--topbar-height));background:radial-gradient(ellipse at 77% 22%,#24203866 0,transparent 50%),radial-gradient(ellipse at 17% 40%,#11263844,transparent 48%)}
+.iskra-lab h1,.iskra-lab h2,.iskra-lab p{margin:0}
+.iskra-lab button,.iskra-lab input,.iskra-lab select{font:inherit;color:inherit}
+.iskra-lab button,.iskra-lab select{cursor:pointer}
+.iskra-lab button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:730;line-height:1.3;letter-spacing:-.014em;background:transparent;border:0;padding:0;transition:color .15s,background-color .15s,border-color .15s,transform .15s}
+.iskra-lab button:active:not(:disabled){transform:scale(.97)}
+.iskra-lab button:disabled{opacity:.46;cursor:default}
+.iskra-lab svg{width:18px;height:18px;stroke-width:1.85;flex:none}
+.iskra-lab button:focus-visible,.iskra-lab input:focus-visible,.iskra-lab select:focus-visible,.iskra-lab .fragment:focus-within{outline:3px solid var(--sky);outline-offset:3px}
+.iskra-lab section:focus{outline:none}
+.iskra-lab code,.iskra-lab .file,.iskra-lab .kicker,.iskra-lab .numbers button,.iskra-lab .scene-label,.iskra-lab .tagline,.iskra-lab .snapshot small{font-family:var(--mono)}
+.iskra-lab header{border-bottom:1px solid #252632;background:#0d0d14e0}
+.iskra-lab .top,.iskra-lab .iskra-board{max-width:1260px;width:calc(100% - 80px);margin:auto}
+.iskra-lab .top{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;min-height:82px;gap:20px}
+.iskra-lab .iskra-title,.iskra-lab .tools,.iskra-lab .kicker,.iskra-lab .numbers,.iskra-lab .choices,.iskra-lab .file,.iskra-lab .file>span,.iskra-lab .submit,.iskra-lab .display,.iskra-lab .badge,.iskra-lab .stepnav,.iskra-lab .stepnav>div,.iskra-lab .tagline,.iskra-lab .snapshot,.iskra-lab .recap,.iskra-lab .sub,.iskra-lab footer,.iskra-lab footer>div,.iskra-lab .marks,.iskra-lab .name{display:flex;align-items:center}
+.iskra-lab .iskra-title{font-weight:870;font-size:24px;letter-spacing:-.06em;gap:10px}
+.iskra-lab .iskra-title b{color:var(--gold);font-weight:inherit}
+.iskra-lab .iskra-title img{width:38px}
+.iskra-lab nav,.iskra-lab .roles{display:flex;align-items:stretch;gap:4px}
+.iskra-lab nav{border-radius:40px;background:#171820;padding:5px;border:1px solid #353742}
+.iskra-lab nav button{border-radius:40px;min-height:39px;padding:0 21px;font-size:15px;color:#c6c8d6}
+.iskra-lab nav .done{color:var(--mint)}
+.iskra-lab nav button[aria-current]{background:#fff5df;color:#211a10;box-shadow:inset 0 -2px 0 #ffe2ae}
+.iskra-lab nav .done[aria-current]{background:#9af4cc;color:#0d2c21}
+.iskra-lab .tools{gap:20px;justify-self:end}
+.iskra-lab .about,.iskra-lab .sub,.iskra-lab footer{font-size:14px;color:var(--muted)}
+.iskra-lab .circle,.iskra-lab .send{width:40px;height:40px;border-radius:50%;background:#20212d;border:1px solid #3b3f51;flex:none}
+.iskra-lab .iskra-board{padding:clamp(22px,3.2vh,40px) 0 24px}
+.iskra-lab .grid{display:grid;grid-template-columns:minmax(0,1.31fr) minmax(0,1fr);gap:24px;align-items:start}
+.iskra-lab section{position:relative;border:1px solid #353747;border-radius:26px;overflow:hidden;box-shadow:0 16px 36px -20px #0009;scroll-margin-top:calc(var(--topbar-height) + 14px);min-width:0;background:#14151f}
+.iskra-lab .cover{position:relative;isolation:isolate;overflow:hidden;background:no-repeat right 48%/cover;min-height:194px;display:flex;align-items:center;animation:iskra-appear .35s both}
+.iskra-lab .panorama{position:absolute;right:0;top:0;width:100%;aspect-ratio:830/464;min-height:100%;background-position:top right;background-repeat:no-repeat;background-size:100% 100%;z-index:-2}
+.iskra-lab .panorama.map2{transform:scaleX(-1);top:-10%;min-height:110%}
+.iskra-lab .map0 .lamp{position:absolute;left:73.45%;top:8.5%;transform:translate(-50%,-50%);border-radius:50%;width:6.5%;aspect-ratio:1;background:radial-gradient(circle,#fff9d4 8%,#ffd45599 38%,transparent 72%);box-shadow:0 0 30px #ffc84963;opacity:var(--lit);animation:iskra-beacon 1.7s ease-out}
+@keyframes iskra-beacon{0%,60%{box-shadow:0 0 36px #ffe758a6}24%,100%{box-shadow:0 0 15px #ffcb5269}}
+.iskra-lab .map1 i{position:absolute;width:4.1%;aspect-ratio:1;background:#ffe696;clip-path:polygon(50% 0,64% 37%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 37%);animation:iskra-blink .5s both}
+.iskra-lab .cover:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101622 0%,#111622ed 22%,#10111db0 56%,#0e14200a 80%),linear-gradient(0deg,#14151ff5 0%,transparent 60%)}
+.iskra-lab .story{padding:26px 29px 32px;width:min(82%,500px);text-shadow:0 1px 8px #02040d}
+.iskra-lab .kicker{color:#ffe4a4;gap:9px;font-size:13px;font-weight:580}
+.iskra-lab .kicker svg{width:16px}
+.iskra-lab h1{font-size:clamp(31px,2.8vw,40px);letter-spacing:-.05em;font-weight:815;line-height:1.15;margin:12px 0}
+.iskra-lab .story p{font-size:17px;color:#f2f2fb;line-height:1.55;font-weight:540;max-width:39ch}
+.iskra-lab .bench{padding:12px 26px 24px}
+.iskra-lab .numbers{gap:18px;justify-content:space-between}
+.iskra-lab .numbers label{font-size:16px;font-weight:700}
+.iskra-lab .choices{gap:7px}
+.iskra-lab .choices button{border:1px solid #373a49;background:#20222f;color:#dfe2ee;border-radius:11px;width:43px;min-height:40px;position:relative;font-size:16px}
+.iskra-lab .choices button[aria-pressed=true]{background:#433827;border-color:#ffda8c;color:#ffe3a6}
+.iskra-lab .choices button[data-test=pass]{border-color:#498f76}
+.iskra-lab .choices button[data-test=fail]{border-color:#bc655d}
+.iskra-lab .choices svg{position:absolute;right:-4px;top:-5px;width:16px;height:16px;background:var(--mint);color:#112d23;padding:2px;border-radius:8px;stroke-width:3}
+.iskra-lab .choices [data-test=fail] svg{background:#ff9b87;color:#411f19}
+.iskra-lab .editor{background:#0d0e16;border:1px solid #2d3040;border-radius:17px;margin:21px 0 14px;overflow:hidden}
+.iskra-lab .file{background:#1c1e29;font-size:13px;color:var(--muted);justify-content:space-between;padding:12px 19px;border-bottom:1px solid #282a38}
+.iskra-lab .file>span:first-child{gap:10px;color:#ebedfb}
+.iskra-lab .file svg,.iskra-lab .chip svg,.iskra-lab .tagline svg{color:var(--gold)}
+.iskra-lab .code{padding:13px 0}
+.iskra-lab .row{position:relative;display:flex;align-items:center;min-height:39px;padding-right:6px;gap:2px}
+.iskra-lab .row.on{background:#a891fe12;box-shadow:inset 3px 0 0 var(--lilac)}
+.iskra-lab .number{position:relative;width:54px;font-family:var(--mono);font-size:14px;font-weight:470;color:#9498b5;align-self:stretch;flex:none;justify-content:center}
+.iskra-lab .number svg{position:absolute;left:4px;width:14px;color:var(--lilac)}
+.iskra-lab .plain{text-align:left;margin:0;min-height:36px;min-width:0}
+.iskra-lab .row code{white-space:pre-wrap;font-size:clamp(16px,1.4vw,19px);font-weight:510;color:#e5eaff;letter-spacing:-.02em}
+.iskra-lab .fn{color:#86deff}.iskra-lab .keyword{color:#d7a4ff}.iskra-lab .parens{color:#ffe6a9}.iskra-lab .str{color:#8ae8bf}.iskra-lab .num{color:#ffb594}
+.iskra-lab .fragment{display:inline-block;position:relative;color:var(--gold);border-radius:8px;white-space:nowrap}
+.iskra-lab .fragment>span{display:inline-flex;align-items:center;gap:6px;border:1px solid #967445;background:#372d20;padding:3px 7px 4px 8px;border-radius:8px;pointer-events:none}
+.iskra-lab .fragment select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.iskra-lab .fragment option{font-family:var(--mono);color:white;background:#262731}
+.iskra-lab .editorHelp{padding:11px 18px 13px;display:flex;gap:8px;font-size:13px;color:#c1c5db;line-height:1.5;border-top:1px dashed #303343}
+.iskra-lab .editorHelp svg{width:16px;height:18px;color:var(--gold)}
+.iskra-lab .checkline{display:grid;grid-template-columns:1fr 1fr auto;gap:18px;align-items:center;border:1px solid #264439;background:#142725;border-radius:15px;padding:14px 18px;--accent:var(--mint)}
+.iskra-lab .checkline.off{background:#2a1f25;border-color:#56343b;--accent:#ffab97}
+.iskra-lab .checkline small{display:block;font-size:14px;color:#d5d7e4}
+.iskra-lab .display{font-family:var(--mono);min-height:32px;gap:10px;font-size:20px;margin-top:3px;color:var(--accent)}
+.iskra-lab .checkline>div:first-child .display{color:#fff}
+.iskra-lab .bars{display:grid;grid-template-columns:repeat(6,7px);gap:4px}
+.iskra-lab .bars i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:iskra-blink .44s both}
+.iskra-lab .bars.unit2 i{border-radius:2px}
+.iskra-lab .badge{font-weight:680;gap:7px;font-size:14px;color:var(--accent)}
+.iskra-lab .submit{margin-top:19px;gap:13px;justify-content:space-between}
+.iskra-lab .submit span{flex:1;color:#bcc1d6;font-size:14px}
+.iskra-lab .primary{border-radius:13px;min-height:46px;padding:11px 21px;color:#2d1e06;background:linear-gradient(110deg,#ffe7a0,#ffbf5e);box-shadow:0 5px 18px #ffab3921;letter-spacing:-.025em;font-weight:815;transition:filter .2s,transform .2s}
+.iskra-lab .primary.success{background:#92e7c8;color:#152720}
+.iskra-lab .primary svg{width:17px;height:17px;stroke-width:2.3}
+.iskra-lab .toCompanion,.iskra-lab .mobileBack{display:none}
+.iskra-lab .companion{border-color:#393648;background:linear-gradient(#201f35,#171823 77%)}
+.iskra-lab .sky,.iskra-lab .spark-lab{position:relative}
+.iskra-lab .spark-lab{aspect-ratio:1.78;background:#171b2e center/cover no-repeat;overflow:hidden}
+.iskra-lab .workshop-canvas,.iskra-lab .workshop-canvas canvas,.iskra-lab .workshop-fallback{position:absolute;inset:0;width:100%;height:100%;display:block}
+.iskra-lab .workshop-canvas[hidden],.iskra-lab .workshop-stations{display:none}
+.iskra-lab .workshop-fallback{display:flex;flex-direction:column;gap:5px;justify-content:flex-end;padding:21px 20px;background:url('/atlas/robot.webp') center 44%/cover no-repeat;box-shadow:inset 0 -160px 88px -58px #111420;font-size:14px}
+.iskra-lab .sky:after{content:'';display:block;position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#1d1d2e 0%,transparent 12%)}
+.iskra-lab .name,.iskra-lab .scene-label{position:absolute;top:18px;background:#0d0f21d9;color:#f7f6ff;min-height:33px;padding:6px 12px;border:1px solid #e8eaff35;border-radius:20px;font-size:15px;font-weight:740;gap:7px}
+.iskra-lab .name{left:19px}
+.iskra-lab .sky[data-phase=input] .name,.iskra-lab .sky[data-phase=output] .name{display:none}
+.iskra-lab .sky[data-phase=output] .scene-label{left:4%;right:auto}
+.iskra-lab .sky:not([data-phase=memory]) .scene-label:before{content:'Искра ·';display:inline;width:auto;height:auto;background:none;box-shadow:none;color:white}
+.iskra-lab .name svg{color:var(--gold);width:16px;height:16px}
+.iskra-lab .scene-label{right:19px;font-size:12px;display:flex;align-items:center;gap:8px;color:#d1ffeb;font-weight:550}
+.iskra-lab .scene-label:before{content:'';width:6px;height:6px;border-radius:50%;background:#75f4b8;box-shadow:0 0 9px #46e7a0}
+.iskra-lab .roles{padding:0 21px;gap:7px;border-bottom:1px solid #373749}
+.iskra-lab .roles button{flex:1;padding:14px 3px 15px;position:relative;color:#bcc1d4;letter-spacing:-.03em;font-size:15px}
+.iskra-lab .roles button[aria-pressed=true]{color:var(--gold)}
+.iskra-lab .roles button[aria-pressed=true]:after{content:'';height:3px;background:currentColor;position:absolute;bottom:-1px;left:0;right:0;box-shadow:0 -3px 22px #ffd06766;border-radius:3px}
+.iskra-lab .roles button:nth-child(2)[aria-pressed=true]{color:var(--lilac)}
+.iskra-lab .roles button:nth-child(3)[aria-pressed=true]{color:var(--mint)}
+.iskra-lab .body{padding:23px 25px 19px;animation:iskra-appear .22s both}
+.iskra-lab .body p,.iskra-lab .talk{font-size:17px;color:var(--text);line-height:1.62;font-weight:530}
+.iskra-lab .body p code{font-size:.92em;color:#c6eaff}
+.iskra-lab .talk{min-height:117px;overflow-wrap:anywhere}
+.iskra-lab .mine{width:fit-content;max-width:97%;margin:0 0 12px auto;padding:7px 13px;background:#363349;color:#ede8ff;border-radius:13px 13px 2px 13px;font-size:14px}
+.iskra-lab .reply{animation:iskra-appear .21s both}
+.iskra-lab .tagline{font-size:13px;font-weight:580;gap:8px;color:var(--gold);margin-bottom:9px;line-height:1.4}
+.iskra-lab .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.iskra-lab .chip{border-radius:12px;border:1px solid #414254;min-height:40px;padding:8px 12px;font-size:14px;color:#eeedfc;background:#232433;line-height:1.3}
+.iskra-lab .chip.strong,.iskra-lab .choice{color:#ffdc92;border-color:#7e623a;background:#362c20}
+.iskra-lab .chip svg{width:16px;height:16px}
+.iskra-lab .choice{min-width:55px;font-family:var(--mono);font-size:16px}
+.iskra-lab form{display:flex;gap:10px;align-items:center;border-radius:15px;border:1px solid #404455;background:#0f1019;padding:7px 8px 7px 17px;margin-top:21px}
+.iskra-lab form:focus-within{border-color:#e5ba6e;box-shadow:0 0 0 2px #ffc9692e}
+.iskra-lab form input{min-width:0;flex:1;background:none;border:0;padding:6px 0;color:#fff;font-size:16px}
+.iskra-lab form input:focus-visible{outline:none}
+.iskra-lab form input::placeholder{color:#a1a6ba;opacity:1}
+.iskra-lab .send{background:var(--gold);color:#241b0f;border:0;border-radius:11px;width:36px;height:36px}
+.iskra-lab .send:disabled{background:#424458;color:#ebebff;opacity:1}
+.iskra-lab .send svg{stroke-width:2.8}
+.iskra-lab .sub{margin-top:12px;justify-content:space-between;gap:10px;font-size:13px;line-height:1.5}
+.iskra-lab .sub button{font-size:13px;color:#dbdbee;font-weight:630;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#696a82}
+.iskra-lab .sub button svg{width:15px;height:15px}
+.iskra-lab .sub.shortcut{margin:0 8px}
+.iskra-lab .question textarea{padding:14px;font:14px/1.55 var(--mono);color:var(--text);background:#0f1019;border:1px solid #494c62;resize:vertical;width:100%;min-height:120px;height:min(41vh,344px);border-radius:12px}
+.iskra-lab .question textarea:focus{outline:2px solid var(--sky);outline-offset:2px}
+.iskra-lab .question p.copied{font-size:14px;color:var(--mint);margin-bottom:0}
+.iskra-lab .question p.copied:not(:empty){margin-top:12px}
+.iskra-lab .stepnav{justify-content:space-between;margin-bottom:9px;font-family:var(--mono);color:#d9cbff;font-weight:620}
+.iskra-lab .stepnav>div{gap:8px}
+.iskra-lab .auto{background:#c8b5fc;color:#180e2e}
+.iskra-lab input[type=range]{accent-color:#cab3ff;width:100%;margin:5px 0 14px;cursor:pointer;min-height:20px}
+.iskra-lab .snapshot{background:#10111b;padding:13px;border-radius:10px;gap:15px;flex-wrap:wrap}
+.iskra-lab .snapshot small{color:#c5c7dd;line-height:1}
+.iskra-lab .snapshot code{font-size:15px}
+.iskra-lab .memory{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.iskra-lab .memory code{border-radius:8px;padding:6px 10px;font-size:14px;background:#2a2935;color:#ededff}
+.iskra-lab .memory code.changed{color:#d5c0ff;background:#3a2e4f}
+.iskra-lab .memory code.stdout{color:var(--gold)}
+.iskra-lab .proof,.iskra-lab .tip{font-size:15px;color:#a8e6d2;line-height:1.56}
+.iskra-lab .proof{margin-bottom:14px}
+.iskra-lab .why{font-weight:660!important;margin-bottom:14px}
+.iskra-lab .answer{display:flex;align-items:center;justify-content:flex-start;gap:12px;border:1px solid #3a3c4f;background:#212230;border-radius:12px;margin-top:8px;width:100%;padding:10px 12px;min-height:48px;text-align:left;line-height:1.45;font-size:15px;font-weight:570}
+.iskra-lab .answer span{font-family:var(--mono);color:#e5d7ff;font-size:14px;background:#393548;border-radius:7px;padding:4px 8px}
+.iskra-lab .answer.mistake{border-color:#ac5b55;background:#33232a}
+.iskra-lab .tip:not(:empty){padding-top:13px;color:#ffbeaa}
+.iskra-lab .summary p{margin-bottom:16px}
+.iskra-lab .summary .tagline,.iskra-lab .summary svg,.iskra-lab .recap svg{color:var(--mint)}
+.iskra-lab .summary .primary svg{color:inherit}
+.iskra-lab footer{padding:22px 7px 0;justify-content:space-between;gap:16px}
+.iskra-lab footer>div{gap:8px}
+.iskra-lab footer b{color:#f2f2ff}
+.iskra-lab footer svg{width:16px}
+.iskra-lab footer>div svg{color:var(--gold)}
+.iskra-lab .marks{gap:4px;margin-left:4px}
+.iskra-lab .marks i{width:25px;height:5px;border-radius:4px;background:#393949}
+.iskra-lab .marks .ok{background:var(--mint)}
+.iskra-lab .marks .half{background:linear-gradient(to right,var(--gold) 0 50%,#393949 50% 100%)}
+.iskra-lab dialog{background:#191a27;color:var(--text);border:1px solid #434456;border-radius:22px;padding:0;width:min(510px,93vw);max-height:89dvh;overflow:auto;box-shadow:0 30px 80px #0007}
+.iskra-lab dialog::backdrop{background:#03030bcc;backdrop-filter:blur(5px)}
+.iskra-lab article{padding:30px;position:relative;font-size:16px;line-height:1.6}
+.iskra-lab .close{position:absolute;top:17px;right:17px}
+.iskra-lab article h2{font-size:30px;letter-spacing:-.04em;margin:10px 0 11px}
+.iskra-lab article p{color:#d2d3e6;margin-bottom:16px}
+.iskra-lab article ol{padding-left:21px}
+.iskra-lab article li{padding-left:6px;margin-bottom:8px}
+.iskra-lab article li::marker{color:var(--gold);font-weight:760}
+.iskra-lab .recap{gap:12px;margin:12px 0}
+@keyframes iskra-appear{0%{opacity:.25;transform:translateY(5px)}100%{opacity:1;transform:none}}
+@keyframes iskra-blink{0%{opacity:.15;transform:scale(.7)}66%{opacity:1;transform:scale(1.16);box-shadow:0 0 10px currentColor}100%{opacity:1;transform:scale(1)}}
+.iskra-lab .still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.iskra-lab *{animation:none!important;transition:none!important}}
+@media(hover:hover){
+ .iskra-lab button:hover:not(:disabled){filter:brightness(1.13)}
+ .iskra-lab nav button:not([aria-current]):hover,.iskra-lab .circle:not(:disabled):hover,.iskra-lab .answer:hover,.iskra-lab .chip:hover,.iskra-lab .choices button:not([aria-pressed=true]):hover{background:#323546;border-color:#646882;color:#fafaff}
+ .iskra-lab .about:hover,.iskra-lab .roles button:hover:not([aria-pressed=true]),.iskra-lab .number:hover,.iskra-lab .sub button:hover,.iskra-lab footer button:hover{color:var(--gold)}
+ .iskra-lab .row:not(.on):hover{background:#ffffff08}
+ .iskra-lab .fragment:hover span{background:#4c3d27;border-color:var(--gold)}
+}
+@media(min-width:1101px) and (max-height:870px){
+ .iskra-lab .top{min-height:70px}.iskra-lab .iskra-board{padding-top:21px}.iskra-lab .cover{min-height:177px}.iskra-lab .story{padding-block:22px}.iskra-lab .story p{font-size:16px}.iskra-lab .bench{padding-top:8px;padding-bottom:20px}.iskra-lab .editor{margin:16px 0 12px}.iskra-lab .code{padding:10px 0}.iskra-lab .row{min-height:36px}.iskra-lab .checkline{padding-block:10px}.iskra-lab .submit{margin-top:16px}.iskra-lab .spark-lab{aspect-ratio:1.94}.iskra-lab .body{padding-block:18px}.iskra-lab .talk{min-height:96px}.iskra-lab .body p,.iskra-lab .talk{font-size:16px}.iskra-lab footer{padding-top:18px}
+}
+@media(max-width:1150px){
+ .iskra-lab .top,.iskra-lab .iskra-board{width:calc(100% - 44px)}.iskra-lab .grid{gap:18px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.iskra-lab .bench,.iskra-lab .body{padding-inline:18px}.iskra-lab .chip{padding-inline:10px;gap:6px}.iskra-lab .story{padding:22px 20px;width:86%}
+ .iskra-lab .roles{padding-inline:12px;gap:4px}.iskra-lab .roles button{font-size:14px;gap:5px}
+ .iskra-lab .choices button{width:39px}.iskra-lab .choices{gap:5px}.iskra-lab .display{font-size:18px}.iskra-lab .checkline{gap:10px;padding-inline:13px}
+ .iskra-lab .submit span{font-size:13px}.iskra-lab .numbers label{font-size:15px}.iskra-lab .sub{flex-wrap:wrap;gap:7px}.iskra-lab .top{gap:12px}.iskra-lab nav button{padding-inline:15px}.iskra-lab .tools{gap:13px}
+}
+@media(max-width:950px){
+ .iskra-lab .grid{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr)}.iskra-lab .numbers{gap:10px}.iskra-lab .story{width:95%}.iskra-lab .story p{font-size:16px}
+ .iskra-lab .choices button{width:34px}.iskra-lab .chip{padding-inline:9px}.iskra-lab .checkline{grid-template-columns:1fr 1fr}.iskra-lab .badge{grid-column:1/-1;font-size:13px}
+ .iskra-lab .submit .primary{font-size:14px;padding-inline:13px}.iskra-lab .roles button{font-size:13px}.iskra-lab .submit{gap:9px}.iskra-lab .iskra-title{font-size:21px}.iskra-lab .iskra-title img{width:33px}
+ .iskra-lab .body p,.iskra-lab .talk{font-size:16px}.iskra-lab .sub{font-size:12px}.iskra-lab .number{width:41px}.iskra-lab .editorHelp{font-size:13px}.iskra-lab .buttons{gap:6px}
+}
+@media(max-width:850px){
+ .iskra-lab .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .iskra-lab .top,.iskra-lab .iskra-board{width:calc(100% - 32px);max-width:620px}
+ .iskra-lab .top{grid-template-columns:1fr auto;padding:14px 0;gap:13px}
+ .iskra-lab nav{grid-row:2;grid-column:1/-1}.iskra-lab nav button{flex:1}
+ .iskra-lab .iskra-title{font-size:22px}.iskra-lab .iskra-board{padding-top:16px}.iskra-lab .story{padding:24px;width:82%}.iskra-lab .story p{font-size:17px}
+ .iskra-lab .roles button{font-size:15px;gap:8px}.iskra-lab .numbers{gap:14px}.iskra-lab .choices button{width:41px}.iskra-lab .choices{gap:7px}
+ .iskra-lab .checkline{grid-template-columns:1fr 1fr auto}.iskra-lab .badge{grid-column:auto}
+ .iskra-lab .toCompanion,.iskra-lab .mobileBack{display:flex;justify-content:center}
+ .iskra-lab .toCompanion{color:var(--gold);padding:17px 5px 1px;font-size:15px;width:100%}
+ .iskra-lab .mobileBack{margin-top:16px}.iskra-lab .body,.iskra-lab .bench{padding-inline:20px}
+ .iskra-lab .submit .primary{font-size:16px;padding-inline:18px}.iskra-lab .submit span{font-size:14px}.iskra-lab .body p,.iskra-lab .talk{font-size:17px}
+ .iskra-lab .talk{min-height:unset}.iskra-lab .buttons{gap:8px}.iskra-lab .chip{padding-inline:13px}.iskra-lab .spark-lab{aspect-ratio:2.12}.iskra-lab .row code{font-size:17px}
+ .iskra-lab .sub{font-size:13px}.iskra-lab .number{width:46px}
+}
+@media(max-width:550px){
+ .iskra-lab .top,.iskra-lab .iskra-board{width:calc(100% - 22px)}.iskra-lab .top{padding:12px 0 13px;gap:11px}.iskra-lab .iskra-board{padding-top:12px}
+ .iskra-lab .iskra-title{font-size:21px;gap:7px}.iskra-lab .iskra-title img{width:31px}.iskra-lab .tools{gap:11px}.iskra-lab .about{font-size:13px;gap:5px}.iskra-lab .tools .circle{width:34px;height:34px}
+ .iskra-lab nav{gap:2px;padding:4px}.iskra-lab nav button{font-size:14px;min-height:37px;gap:6px;padding:6px 8px}
+ .iskra-lab section{border-radius:20px}.iskra-lab .panorama{width:max(100%,340px)}.iskra-lab .cover{min-height:161px;background-position:65% center}.iskra-lab .story{padding:19px 17px 20px;width:94%}
+ .iskra-lab .story p{font-size:15px}.iskra-lab .kicker{font-size:12px;gap:6px}.iskra-lab h1{font-size:28px;margin:9px 0}
+ .iskra-lab .bench{padding:7px 14px 18px}.iskra-lab .numbers{align-items:stretch;flex-direction:column;gap:10px}.iskra-lab .choices button{flex:1;width:auto;min-height:39px}
+ .iskra-lab .editor{margin:14px 0 11px;border-radius:13px}.iskra-lab .file{padding:9px 13px;font-size:12px}.iskra-lab .number{width:32px;font-size:13px}.iskra-lab .number svg{display:none}
+ .iskra-lab .row code{font-size:clamp(13px,3.98vw,16px);letter-spacing:-.045em}.iskra-lab .row{min-height:37px;gap:0}
+ .iskra-lab .code{padding:7px 0}.iskra-lab .fragment>span{gap:4px;padding:4px 5px}.iskra-lab .fragment svg{width:14px}
+ .iskra-lab .editorHelp{font-size:12px;padding:9px 12px 10px;gap:7px}
+ .iskra-lab .checkline{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;position:relative;padding:10px 14px}
+ .iskra-lab .badge{grid-column:1/-1;justify-content:center;padding-top:6px;border-top:1px solid #ffffff1a;font-size:13px}
+ .iskra-lab .badge svg{height:16px;width:16px}.iskra-lab .display{gap:6px;font-size:17px;margin-top:0;min-height:28px}.iskra-lab .bars{grid-template-columns:repeat(6,5px);gap:3px}.iskra-lab .bars i{width:5px;height:5px}
+ .iskra-lab .checkline small{font-size:13px}.iskra-lab .checkline>div:nth-child(2){border-left:1px solid #ffffff1a;padding-left:12px}
+ .iskra-lab .submit{gap:10px;margin-top:14px}.iskra-lab .submit span{font-size:12px;line-height:1.45}.iskra-lab .submit .primary{padding-inline:12px;font-size:14px;min-height:43px}
+ .iskra-lab .roles{padding:0 8px;gap:0}.iskra-lab .roles button{font-size:clamp(12px,3.45vw,15px);gap:4px;min-height:46px;padding-inline:0}.iskra-lab .roles svg{width:16px;height:16px}
+ .iskra-lab .body{padding:17px 16px}.iskra-lab .body p,.iskra-lab .talk{font-size:16px}.iskra-lab .chip{padding:9px 11px;font-size:14px}.iskra-lab .buttons{gap:7px}.iskra-lab .scene-label,.iskra-lab .name{font-size:12px;padding:5px 9px;top:11px;min-height:30px}
+ .iskra-lab .name{left:12px}.iskra-lab .scene-label{right:12px}.iskra-lab .sub{font-size:12px;gap:9px}.iskra-lab .sub button{font-size:12px}.iskra-lab .spark-lab{aspect-ratio:1.92}
+ .iskra-lab footer{font-size:13px;flex-wrap:wrap;justify-content:center}.iskra-lab .snapshot{gap:8px;padding:12px}.iskra-lab .snapshot code{font-size:14px}
+ .iskra-lab article{font-size:15px;padding:25px 20px}.iskra-lab .stepnav>div{gap:6px}.iskra-lab .stepnav{font-size:14px}
+}
+@media(max-width:375px){
+ .iskra-lab .iskra-title{font-size:18px}.iskra-lab .iskra-title img{width:28px}.iskra-lab .about{font-size:12px}.iskra-lab .tools{gap:7px}
+ .iskra-lab nav button{font-size:13px;gap:5px;padding-inline:4px}.iskra-lab nav svg{width:15px}
+ .iskra-lab .roles svg{display:none}.iskra-lab .roles button{font-size:13px}.iskra-lab h1{font-size:25px}
+ .iskra-lab .story{width:100%;padding-inline:13px}.iskra-lab .bench,.iskra-lab .body{padding-inline:10px}
+ .iskra-lab .submit{display:grid;grid-template-columns:auto 1fr}.iskra-lab .submit span{grid-row:2;grid-column:1/-1;text-align:center}
+ .iskra-lab .submit .primary{padding-inline:9px}.iskra-lab .numbers label{font-size:14px}.iskra-lab .checkline{padding-inline:11px}.iskra-lab .editorHelp{font-size:12px}
+ .iskra-lab .row code{font-size:12.5px}.iskra-lab .number{width:25px;font-size:12px}.iskra-lab .fragment>span{padding-inline:3px}.iskra-lab .snapshot code{font-size:12px}
+ .iskra-lab .checkline>div:nth-child(2){padding-left:9px}.iskra-lab .checkline .display{font-size:16px}.iskra-lab .checkline .display svg{width:15px}.iskra-lab .bars{gap:2px}
+}
+
+.iskra-lab .iskra-title{display:flex;align-items:center;gap:10px;letter-spacing:-.04em}
+.iskra-lab .spark-window{margin:0;padding:0;border:none;border-radius:0}
+.iskra-lab .workshop-canvas{background:transparent}
+.iskra-lab .workshop-canvas canvas{max-width:none}
+.iskra-lab .workshop-fallback{border-radius:0}
