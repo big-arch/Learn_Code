@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 type Station = 'input' | 'memory' | 'output'
 export interface SparkState {
+  sleeping?:boolean
   station:Station | null
   signal:'waiting'|'active'|'complete'|'error'
   playing:boolean
@@ -123,7 +124,7 @@ function makeWorkshop(scene: THREE.Scene,portrait:boolean) {
     eye.scale.set(.088,.151,.034)
     eyes.push(eye)
     eyeGlows.push(flare(head,'#25f8ff',side*.293,.087,.91,.52,.628))
-    shell(head,blush,.395*side,-.088,portrait?.873:.84,.134,.039,.041,.017)
+    shell(head,blush,.395*side,-.088,.873,.134,.039,.041,.017)
     const ear=group(head,side*.889,.027,-.014)
     ear.rotation.z=-side*Math.PI/2
     disk(ear,steel,0,.001,0,.309,.141)
@@ -152,14 +153,13 @@ function makeWorkshop(scene: THREE.Scene,portrait:boolean) {
   ball(head,neon,0,.969,0,.096)
   const signal=flare(head,'#75eaff',0,.972,.04,.526,.53)
   const burst=Array.from({length:portrait?0:12},(_,i)=>mesh(bot,new THREE.OctahedronGeometry(.06),i%2?neon:porcelain,0,0,0))
+  // Keep the camera-facing light sprites above the curved visor as the head turns.
+  for(const glow of eyeGlows)glow.material.depthTest=false
   // A close portrait shares the workshop rig. No bench or lesson props.
   const look=new THREE.Vector2()
   if(portrait){
     gold.roughness=.34
     visor.roughness=.43
-    // The face stays towards the camera. A camera-facing sprite would
-    // otherwise cut through its curved visor when the head looks sideways.
-    for(const glow of eyeGlows)glow.material.depthTest=false
     const reflection=flare(scene,'#44dffd',0,-1.32,.05,2.22,.19)
     reflection.material.opacity=.54
     for(const eye of eyes){
@@ -168,19 +168,24 @@ function makeWorkshop(scene: THREE.Scene,portrait:boolean) {
     }
   }
 
+  let awake:number|undefined
   function pose(s:SparkState, elapsed:number, dt:number, halfWidth:number, animate:boolean){
+    const targetWake=s.sleeping?0:1
+    awake=animate&&awake!==undefined?THREE.MathUtils.damp(awake,targetWake,9,dt):targetWake
+    const sleep=1-awake
     const where=s.station===null?1:stations.indexOf(s.station)
     const dx=halfWidth*.597
     const target=(where-1)*dx
     const moving=animate&&Math.abs(bot.position.x-target)>.055
     const won=s.signal==='complete',error=s.signal==='error'
-    const light=won?'#85ffc4':error?'#ff9284':'#70faff'
+    const light=s.sleeping?'#839bc4':won?'#85ffc4':error?'#ff9284':'#70faff'
     neon.color.set(light)
-    eyeGlows.forEach(g=>g.material.color.set(light))
+    eyeGlows.forEach(g=>{g.material.color.set(light);g.visible=sleep<.4})
+    signal.visible=!s.sleeping
     signal.material.color.set(light)
     jet.material.color.set(light)
     bot.position.x=animate?THREE.MathUtils.damp(bot.position.x,target,9,dt):target
-    bot.position.y=animate?.051*Math.sin(elapsed*2.45):0
+    bot.position.y=(animate?.051*Math.sin(elapsed*2.45):0)-sleep*.21
     const showPile=Boolean(s.coins)&&s.station!=='input'&&bot.position.x+dx>1.49
     if(lastStep!==s.stepIndex||!pile.visible)landing=elapsed
     lastStep=s.stepIndex
@@ -195,13 +200,14 @@ function makeWorkshop(scene: THREE.Scene,portrait:boolean) {
     bot.rotation.y=-(bot.position.x/dx)*.36+(animate?.092*Math.sin(elapsed*1.5):0)
     bot.rotation.z=THREE.MathUtils.clamp((bot.position.x-target)*.104,-.19,.19)
     head.rotation.z=error?-.175:won?.092:animate?Math.sin(elapsed*2.16)*.043:0
-    head.rotation.x=.134+(animate?.059*Math.cos(elapsed*2.25):0)
-    eyes.forEach(x=>x.scale.y=animate&&elapsed%4.15<.1?.022:.15)
+    head.rotation.x=.134+(animate?.059*Math.cos(elapsed*2.25):0)+sleep*.19
+    eyes.forEach(x=>x.scale.y=animate&&elapsed%4.15<.1?.022:.15-sleep*.131)
+    mouth.scale.set(1-.34*sleep,1-.34*sleep,1)
     mouth.rotation.z=(error?Math.PI/2:-Math.PI/2)-.98
     mouth.position.y=error?-.226:-.069
     arms.forEach((arm,i)=>{
       const reach=won||moving?1.42:s.playing||i===1?.79:.42
-      arm.rotation.z=(i?1:-1)*(reach+(animate?.139*Math.sin(elapsed*3+i):0))
+      arm.rotation.z=(i?1:-1)*THREE.MathUtils.lerp(reach+(animate?.139*Math.sin(elapsed*3+i):0),.27,sleep)
       arm.rotation.x=-.14
     })
     if(portrait){
@@ -235,7 +241,7 @@ function makeWorkshop(scene: THREE.Scene,portrait:boolean) {
   return {pose,haloTexture,look}
 }
 
-export function SparkWorkshop({state,portrait=false}:{state:SparkState;portrait?:boolean}) {
+export function SparkWorkshop({state,portrait=false,staticPose=false}:{state:SparkState;portrait?:boolean;staticPose?:boolean}) {
   const host=useRef<HTMLDivElement>(null)
   const live=useRef(state), wake=useRef<()=>void>(()=>{})
   const [failed,setFailed]=useState(false)
@@ -323,14 +329,16 @@ export function SparkWorkshop({state,portrait=false}:{state:SparkState;portrait?
   if(portrait)return <div className="spark-portrait" ref={host} aria-hidden="true">
     {failed&&<img alt="" src={import.meta.env.BASE_URL+'workshop/iskra.webp'}/>}
   </div>
+  const pose=state.sleeping?'sleep':state.signal==='complete'?'success':'idle'
   return <div className="workshop-visual spark-window">
     <div className="spark-lab" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'workshop/lab.webp)'}}>
-      <div ref={host} className="workshop-canvas" role="img" aria-label={state.station?'Искра показывает этап «'+names[stations.indexOf(state.station)]+'»':'Искра ждёт запуска программы'} hidden={failed}/>
-      {state.marker&&!failed&&<div className="spark-marker" aria-hidden="true" key={state.stepIndex} data-for={state.station} data-moving={state.motion} data-coins={state.coins}>
+      <div ref={host} className="workshop-canvas" role="img" aria-label={state.sleeping?'Искра спит':state.station?'Искра показывает этап «'+names[stations.indexOf(state.station)]+'»':'Искра ждёт запуска программы'} hidden={failed}/>
+      {failed&&staticPose&&<img className="workshop-fallback iskra-pose" src={import.meta.env.BASE_URL+'workshop/iskra-'+pose+'.webp'} alt="" />}
+      {state.marker&&(!failed||staticPose)&&<div className="spark-marker" aria-hidden="true" key={state.stepIndex} data-for={state.station} data-moving={state.motion} data-coins={state.coins}>
         <span>{state.marker.label}</span>
         <div>{state.marker.old&&<small>{state.marker.old} →</small>}<strong>{state.marker.text}</strong></div>
       </div>}
-      {failed&&<div className="workshop-fallback">
+      {failed&&!staticPose&&<div className="workshop-fallback">
         {state.marker?<strong>{state.marker.label} · {state.marker.old&&state.marker.old+' → '}{state.marker.text}</strong>:<strong>Разбор без 3D</strong>}
         {state.coins!==undefined&&<div className="spark-flat-coins" aria-hidden="true">{Array.from({length:state.coins},(_,i)=><i key={i}/>)}</div>}
         <span>Все шаги программы доступны в 2D.</span>

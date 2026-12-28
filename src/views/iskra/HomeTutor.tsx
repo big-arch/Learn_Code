@@ -12,6 +12,7 @@ import './home-tutor.css'
 
 type Actions={
   onPython:(lesson?:number)=>void
+  onIskra:(lesson?:number)=>void
   onNavigate:(view:ViewId)=>void
   onPractice:(track:PracticeTrack)=>void
   onStartMission:(id:LanguageId)=>void
@@ -115,7 +116,7 @@ function Quiz({index}:{index:number}){
   </div>
 }
 
-function Response({answer,go,ask,edit,last}:{answer:TutorAnswer;go:(to:Destination|number)=>void;ask:(s:string)=>void;edit:(s:string)=>void;last:boolean}){
+function Response({answer,go,ask,edit,last}:{answer:TutorAnswer;go:(to:Destination|number,lesson?:number)=>void;ask:(s:string)=>void;edit:(s:string)=>void;last:boolean}){
   const index=(answer.lesson??1)-1
   const suggestions=answer.suggestions??(answer.example?['Объясни проще','Проверь меня']:answer.lesson&&!answer.quiz?['Покажи пример','Проверь меня']:[])
   return <div className="tutor-response">
@@ -123,14 +124,15 @@ function Response({answer,go,ask,edit,last}:{answer:TutorAnswer;go:(to:Destinati
     {(answer.example||answer.source)&&<TryPython answer={answer} lessonIndex={index} edit={edit}/>}
     {answer.quiz&&<Quiz index={index}/>}
     {answer.lesson&&<button type="button" className="tutor-lesson" onClick={()=>go(index)}><BookOpen size={17}/><span>Урок {answer.lesson} · {pythonLessons[index].title}</span><ArrowRight size={16}/></button>}
-    {answer.link&&<button type="button" className="tutor-lesson" onClick={()=>go(answer.link![0])}>{answer.link[1]}<ArrowRight size={16}/></button>}
+    {answer.lesson&&<button type="button" className="tutor-write" onClick={()=>go('iskra',answer.lesson)}><CodeXml size={17}/>Решить задачу по теме<ArrowRight size={16}/></button>}
+    {answer.link&&<button type="button" className="tutor-lesson" onClick={()=>go(answer.link![0],answer.challenge)}>{answer.link[1]}<ArrowRight size={16}/></button>}
     {last&&suggestions.length>0&&<div className="tutor-options">{suggestions.map(s=>
       <button type="button" key={s} onClick={()=>ask(s)}>{s.includes('\n')?'Пример с ошибкой':s}</button>
     )}</div>}
   </div>
 }
 
-export function HomeTutor({motion,completed,onPython,onPractice,onNavigate,onStartMission}:Props){
+export function HomeTutor({motion,completed,onPython,onPractice,onNavigate,onStartMission,onIskra}:Props){
   const [turns,update]=useState<Turn[]>([])
   const [value,write]=useState('')
   const [info,showInfo]=useState(false)
@@ -140,10 +142,11 @@ export function HomeTutor({motion,completed,onPython,onPractice,onNavigate,onSta
   const input=useRef<HTMLTextAreaElement>(null)
   const last=turns.at(-1)
   const started=pythonLessons.some(l=>completed.includes(l.id))
-  const suggested=[started?'Что дальше?':'С чего начать?','Объясни цикл','Найди ошибку']
+  const suggested=[started?'Что дальше?':'С чего начать?','Дай задачу','Объясни цикл','Найди ошибку']
   const canSubmit=!!value.trim()
-  const go=(to:Destination|number)=>{
+  const go=(to:Destination|number,lesson?:number)=>{
     if(typeof to==='number')onPython(to)
+    else if(to==='iskra')onIskra(lesson)
     else if(to==='web')onPractice('web')
     else if(to==='javascript')onStartMission('javascript')
     else onNavigate(to)
@@ -186,8 +189,8 @@ export function HomeTutor({motion,completed,onPython,onPractice,onNavigate,onSta
         onClick={()=>{update([]);write('');showInfo(false);input.current?.focus({preventScroll:true})}}><RotateCcw size={18}/></button>}
     </div>
     {info&&<div className="tutor-help">
-      <p>Моя локальная модель распознаёт тему вопроса и подбирает объяснения из курса. Я могу разобрать ошибку, показать пример и проверить тебя по теме.</p>
-      <p>Я отвечаю по материалам курса. Вопросы остаются в браузере и удаляются при выходе с главной. Синтаксис проверяется без запуска твоего кода.</p>
+      <p>Хочешь писать код сам? Нажми «Дай задачу» или напиши «Дай задачу на циклы». Откроется одна из 48 задач с редактором и подсказками.</p>
+      <p>Моя локальная модель подбирает объяснения из курса. В чате я проверяю синтаксис без запуска кода. Вопросы остаются в браузере и удаляются при выходе с главной.</p>
       <button type="button" aria-label="Закрыть справку" className="tutor-icon" onClick={()=>showInfo(false)}><X size={17}/></button>
     </div>}
     <div hidden={!last} className="tutor-log" ref={log} role="log" aria-label="Разговор с Искрой" tabIndex={0}>

@@ -69,6 +69,14 @@ test('a function invocation sees only its own arguments, even during recursion',
     [['1','2'],['2','3'],['3','4'],['4','5']])
   assert.equal(frames.at(-1).rows[0].change,'stable')
 })
+test('loop advice reads the iteration variable and distinguishes for from while',()=>{
+  const {frames}=recording("for name in ['Риф', 'Бриз']:\n    print(name)\nwhile False:\n    pass")
+  const loop=frames.filter(f=>f.line===1)
+  assert.match(loop[0].note,/name = 'Риф'/)
+  assert.match(loop[1].note,/name = 'Бриз'/)
+  assert.match(loop.at(-1).note,/элементы закончились/)
+  assert.ok(frames.some(f=>f.note.includes('while')))
+})
 test('input, conversion and deletion have distinct station and memory changes',()=>{
   const {frames}=recording('x=input("Число? ")\nx=int(x)\nprint("input()")\ndel x','3')
   assert.equal(frames[0].station,'input')

@@ -6,6 +6,7 @@ import { LearningPath } from '../components/LearningPath'
 import { atlasItems, featured } from '../data/atlas'
 import type { Destination } from '../data/atlas'
 import { pythonLessons } from '../data/pythonCourse'
+import { countIskra, iskraItems } from '../data/iskraRoute'
 import { useProgress } from '../state/useProgress'
 import type { LanguageId, ViewId } from '../types'
 import type { PracticeTrack } from '../lib/practice'
@@ -14,6 +15,7 @@ import './studio-atlas.css'
 
 type Props = {
   onNavigate:(view:ViewId)=>void
+  onIskra:(lesson?:number)=>void
   onPython:(lesson?:number)=>void
   onExpedition:(lesson?:number)=>void
   onGreenhouse:(index?:number,review?:boolean)=>void
@@ -43,7 +45,7 @@ function Modal({title,close,children}:{title:string;close:()=>void;children:Reac
   </dialog>
 }
 
-export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStartMission,onPractice}:Props) {
+export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStartMission,onPractice,onIskra}:Props) {
   const {progress}=useProgress()
   const [selected,setSelected]=useState<Destination|null>(null)
   const [filter,setFilter]=useState<typeof categories[number]>('Все')
@@ -53,6 +55,7 @@ export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStar
   })
   const [storageWarning,setStorageWarning]=useState(false)
   const completed=pythonLessons.filter(l=>progress.completed.includes(l.id)).length
+  const solved=countIskra(progress.completed)
   const started=completed>0||pythonLessons.some(l=>progress.completed.includes(l.id+'-quiz')||l.id in progress.drafts)
   const toggle=(id:string)=>{
     const next=saved.includes(id)?saved.filter(n=>n!==id):[...saved,id]
@@ -80,7 +83,7 @@ export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStar
         </button>
         <button type="button" className="iskra-entry" onClick={()=>onNavigate('iskra')}>
           <img src={import.meta.env.BASE_URL+'iskra.svg'} alt="" width="36" height="36"/>
-          <span>Задачи с Искрой<small>3 мини-игры</small></span>
+          <span>Задачи с Искрой<small>{solved?solved+' из '+iskraItems.length+' задач':iskraItems.length+' задач Python'}</small></span>
           <ArrowUpRight size={18} aria-hidden="true"/>
         </button>
         </div>
@@ -92,7 +95,7 @@ export function StudioHome({onNavigate,onPython,onGreenhouse,onExpedition,onStar
         </div>
         <div className="atlas-assurance"><Check size={16}/> Бесплатно <b/> Без установки <b/> На русском</div>
       </div>
-      <HomeTutor motion={progress.motion&&!selected} completed={progress.completed} onPython={onPython} onNavigate={onNavigate} onPractice={onPractice} onStartMission={onStartMission}/>
+      <HomeTutor motion={progress.motion&&!selected} completed={progress.completed} onPython={onPython} onIskra={onIskra} onNavigate={onNavigate} onPractice={onPractice} onStartMission={onStartMission}/>
     </section>
     <section className="atlas-collection" aria-label="Подборка занятий">
       <div className="atlas-collection-head">

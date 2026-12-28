@@ -23,7 +23,7 @@
     "test:mechanisms": "node --experimental-strip-types --test qa/mechanisms.test.mjs qa/workbench-geometry.test.mjs qa/greenhouse-geometry.test.mjs",
     "test:practice": "node --test qa/practice.test.mjs",
     "test:world": "node --experimental-strip-types --test qa/adventure-world.test.mjs qa/voyage-sea-route.test.mjs",
-    "test:python": "node --experimental-strip-types --test qa/python.test.mjs qa/expedition.test.mjs qa/voyage.test.mjs qa/detective.test.mjs qa/simulator.test.mjs qa/tutor.test.mjs",
+    "test:python": "node --experimental-strip-types --test qa/python.test.mjs qa/expedition.test.mjs qa/voyage.test.mjs qa/detective.test.mjs qa/simulator.test.mjs qa/tutor.test.mjs qa/iskra.test.mjs",
     "test:api": "node --test qa/api.test.mjs qa/pages-assets.test.mjs"
   },
   "dependencies": {

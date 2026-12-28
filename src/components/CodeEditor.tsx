@@ -12,9 +12,12 @@ interface CodeEditorProps {
   onReset: () => void
   activeLine?: number
   assistMode?: AssistMode
+  placeholder?: string
+  busy?: boolean
+  onStop?: () => void
 }
 
-export function CodeEditor({ value, fileName, onChange, onRun, onReset, activeLine, assistMode='general' }: CodeEditorProps) {
+export function CodeEditor({ value, fileName, onChange, onRun, onReset, activeLine, assistMode='general', placeholder, busy, onStop }: CodeEditorProps) {
   const linesRef = useRef<HTMLDivElement>(null)
   const lines = value.split('\n')
 
@@ -34,6 +37,7 @@ export function CodeEditor({ value, fileName, onChange, onRun, onReset, activeLi
           key={fileName}
           language={languageFromFile(fileName)}
           mode={assistMode}
+          placeholder={placeholder}
           autoGrow
           value={value}
           onChange={onChange}
@@ -45,10 +49,11 @@ export function CodeEditor({ value, fileName, onChange, onRun, onReset, activeLi
       </div>
       <div className="editor-footer">
         <span id="editor-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> для запуска</span>
+        {busy&&onStop?<button className="button secondary run-button" type="button" onClick={onStop}>Остановить</button>:
         <button className="button primary run-button" type="button" onClick={onRun}>
           <Play size={17} fill="currentColor" aria-hidden="true" />
           Запустить код
-        </button>
+        </button>}
       </div>
     </div>
   )

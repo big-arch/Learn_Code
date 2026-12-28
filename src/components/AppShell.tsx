@@ -9,7 +9,7 @@ import type { ViewId } from '../types'
 const sections = [
   ['home','Главная',House], ['courses','Курсы',BookOpen], ['python','Курс Python',Code2],
   ['practice','Практикум',BookOpen], ['progress','Прогресс',BarChart3],
-  ['voyage','Курс на Полярис',Ship], ['iskra','Искра · напарник',Bot], ['detective','Детектив кода',ScanSearch],
+  ['voyage','Курс на Полярис',Ship], ['iskra','Искра · 48 задач Python',Bot], ['detective','Детектив кода',ScanSearch],
   ['adventure','Приключение',Compass], ['expedition','Орбитальная почта',Orbit],
   ['greenhouse','Умная теплица',Sprout], ['games','Мастерская',Sparkles],
   ['arena','Арена',Gamepad2], ['research','Справочник',BookOpen], ['map','Карта знаний',Globe2],

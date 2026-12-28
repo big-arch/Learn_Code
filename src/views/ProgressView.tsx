@@ -12,13 +12,14 @@ import { useProgress } from '../state/useProgress'
 import { useAccount } from '../state/useAccount'
 import { GreenSkills } from '../components/LearningPath'
 import greenhouse from '../data/greenhouse.json'
+import { countIskra, iskraItems } from '../data/iskraRoute'
 import { expeditionLessons } from '../data/expedition'
 import type { LanguageId } from '../types'
 
 const labLevels = [...classicLabLevels, ...mechanisms]
 const weekDays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']
 
-export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse,onExpedition }: { onStartMission: (id: LanguageId) => void; onGames: () => void; onPractice: () => void;onGreenhouse:(index:number,review:boolean)=>void;onExpedition:()=>void }) {
+export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse,onExpedition,onIskra }: { onIskra:()=>void; onStartMission: (id: LanguageId) => void; onGames: () => void; onPractice: () => void;onGreenhouse:(index:number,review:boolean)=>void;onExpedition:()=>void }) {
   const { progress, cloud, storageStatus, setSound, setMotion, resetProgress } = useProgress()
   const {configured,setOpen}=useAccount()
   const resetRef = useRef<HTMLDialogElement>(null)
@@ -47,10 +48,11 @@ export function ProgressView({ onStartMission, onGames, onPractice,onGreenhouse,
       <section className="progress-hero panel">
         <div className="level-emblem"><span>УРОВЕНЬ</span><strong>{String(level).padStart(2, '0')}</strong><div className="level-orbit"><i /><i /></div></div>
         <div className="level-details"><span className="section-kicker">РАЗРАБОТЧИК · {level < 3 ? 'НАЧАЛО ПУТИ' : 'УВЕРЕННЫЙ СТАРТ'}</span><h2>{progress.xp} <span>XP</span></h2><p>Ещё {500-levelXp} XP до уровня {String(level + 1).padStart(2, '0')}</p><div className="level-progress"><i style={{ width: `${levelXp / 5}%` }} /></div></div>
-        <div className="progress-metrics"><div><Gamepad2 size={20} /><strong>{lessonsDone}<span>/{allMissions.length + pythonLessons.length + islandQuests.length + labLevels.length + practiceLessons.length + greenhouse.length + expeditionLessons.length}</span></strong><small>уроков и миссий</small></div><div><Flame size={20} /><strong>{progress.streak}</strong><small>дней в серии</small></div><div><BarChart3 size={20} /><strong>{total}</strong><small>за неделю</small></div></div>
+        <div className="progress-metrics"><div><Gamepad2 size={20} /><strong>{lessonsDone}<span>/{allMissions.length + pythonLessons.length + islandQuests.length + labLevels.length + practiceLessons.length + greenhouse.length + expeditionLessons.length + iskraItems.length}</span></strong><small>уроков и миссий</small></div><div><Flame size={20} /><strong>{progress.streak}</strong><small>дней в серии</small></div><div><BarChart3 size={20} /><strong>{total}</strong><small>за неделю</small></div></div>
       </section>
 
       <section className="adventure-banner"><img src={import.meta.env.BASE_URL+'atlas/post.webp'} width="104" alt=""/><div><h2>Практикумы · {practiceLessons.filter(l => progress.completed.includes(l.id)).length} / {practiceLessons.length}</h2><p>Почтовый диспетчер на Python и сайт станции на HTML/CSS. Два маршрута от упражнения до проекта.</p></div><button className="button primary" type="button" onClick={onPractice}>Продолжить практикум</button></section>
+      <section className="adventure-banner"><img src={import.meta.env.BASE_URL+'workshop/iskra.webp'} width="104" alt=""/><div><h2>Задачи с Искрой · {countIskra(progress.completed)} из {iskraItems.length}</h2><p>На каждую тему Python есть основная задача и вторая посложнее. Они учитываются отдельно от уроков.</p></div><button className="button primary" type="button" onClick={onIskra}>К задачам</button></section>
       <section className="adventure-banner"><img src={import.meta.env.BASE_URL+'atlas/orbit.webp'} width="104" alt=""/><div><h2>Орбитальная почта · {expeditionLessons.filter(l=>progress.completed.includes(l.id)).length} из 6</h2><p>Отправь письмо на Луну и научи корабль выбирать станцию для каждой посылки.</p></div><button className="button primary" type="button" onClick={onExpedition}>К миссиям</button></section>
       <div className="progress-layout">
         <section className="activity-panel panel">

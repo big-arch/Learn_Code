@@ -37,11 +37,15 @@ export async function keepPrevious(dir,current,previous,load) {
   return missing.length
 }
 
-export async function bridgeReleases(dir,current,previous,older,load) {
+export async function bridgeReleases(dir,current,previous,older,load,bootstrap={}) {
   const last=await keepPrevious(dir,current,previous,load)
   const penultimate=await keepPrevious(dir,{...current,...previous},older,load)
+  // Three releases landed during the migration to manifests. Keep tabs opened
+  // before the first one working for that transition, then retire the snapshot.
+  const legacy=Object.hasOwn(older,'index-XZTBv-C4.js')
+    ?await keepPrevious(dir,{...current,...previous,...older},bootstrap,load):0
   await writeFile(join(dir,'site-previous.json'),JSON.stringify(previous,null,2)+'\n')
-  return last+penultimate
+  return last+penultimate+legacy
 }
 
 async function download(file) {
@@ -73,7 +77,7 @@ if (process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
     const previous=manifest?JSON.parse(manifest):bootstrap
     const history=manifest?await download('site-previous.json'):null
     const older=history?JSON.parse(history):Object.hasOwn(previous,'index-XZTBv-C4.js')?bootstrap:{}
-    const count=await bridgeReleases(dir,current,previous,older,download)
+    const count=await bridgeReleases(dir,current,previous,older,download,bootstrap)
     console.log('Kept '+count+' previous assets for open tabs.')
   }
 }

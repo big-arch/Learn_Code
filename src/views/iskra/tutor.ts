@@ -11,6 +11,7 @@ export interface TutorAnswer {
   link?:[Destination,string]
   suggestions?:string[]
   source?:string
+  challenge?:number
 }
 type Lesson=Pick<PythonLesson,'title'|'id'>
 
@@ -31,6 +32,7 @@ const errorHints:Record<string,[number,string]>={
   EOFError:[4,'Для следующего input() не хватило данных. В уроке заполни поле ввода, по одной строке на каждый вызов input().'],
   AssertionError:[23,'Условие проверки оказалось ложным. Сравни результат с ожидаемым и повтори проверку отдельно на одном наборе данных.'],
   RecursionError:[16,'Вызовы функции ушли слишком глубоко. Проверь, есть ли условие остановки и приближается ли к нему каждый следующий вызов.'],
+  JSONDecodeError:[21,'Проверь формат JSON. Запиши имена полей в двойных кавычках и проверь скобки. Если нужно обработать испорченные данные, перехвати исключение при чтении.'],
 }
 
 function traceback(question:string):TutorAnswer|undefined{
@@ -39,6 +41,9 @@ function traceback(question:string):TutorAnswer|undefined{
   const [lesson,advice]=errorHints[name]
   const line=Array.from(question.matchAll(/(?:строка|строке|line)\s+(\d+)/gi)).at(-1)?.[1]
   let text=advice
+  if(name==='TypeError'&&/missing .*required .*argument/.test(question)){
+    return {text:'При вызове функции не хватило аргумента. Сравни вызов с заголовком def. Если параметр необязательный, задай ему значение по умолчанию.',lesson:17}
+  }
   if(name==='SyntaxError'){
     if(question.includes("expected ':'"))text='В конце заголовка блока не хватает двоеточия. Поставь его после условия, цикла или объявления функции.'
     else if(/unterminated string/.test(question))text='Строка началась с кавычки и не закончилась. Закрой её такой же кавычкой перед концом строки.'
@@ -68,6 +73,18 @@ export function answerQuestion(raw:string,lessons:readonly Lesson[],completed:re
   if(source&&!/^(?:[a-z_]\w*\(\)|if\s+else|for\s+и\s+while|print\s+и\s+return)[?!. ]*$/i.test(question)){
     return {text:'Проверю синтаксис и подскажу, на какую строку посмотреть. Сам фрагмент не запущу.',source}
   }
+  const practice=q.match(/^(?:(?:а|я|мне|дай|еще|давай|предложи|хочу|можно|придумай|новую|новое|другое|другую|следующую|следующее|решить|решать|попробовать|сам|сама|самому|самой|напиши|покажи)\s+)*(?:задач[ауи]|задани[ея]|практик[ау]|упражнени[ея]|писать код самому|написать (?:свой )?код)(?:[?!., ]|$)/)
+  if(/все (?:уже )?(?:сделан{1,2}о|готово|пройдено|решено)|мало (?:задач|заданий)|где (?:самому )?писать код|как (?:играть|пользоваться искрой)|не ?понятно (?:по искре|что делать)/.test(q)){
+    return {text:'Открой «Писать код». Там 48 задач. Выбери тему, напиши свой вариант и нажми «Запустить код». Если застрянешь, открой подсказку. В «Разборах» можно потренироваться на трёх программах с ошибкой.',link:['iskra','Открыть задачи']}
+  }
+  if(practice||/хочу сам(?:а)? (?:написать|писать)/.test(q)){
+    const subject=q.slice(practice?.[0].length??q.length).replace(/^(?:на|про|по|для)\s+/,'').trim()
+    const explicit=Number(subject.match(/^(?:урок[ау]? )?(\d+)[?!. ]*$/)?.[1])
+    const topic=explicit>=1&&explicit<=lessons.length?explicit:subject?classify(subject).intent:previous
+    const challenge=typeof topic==='number'?topic:undefined
+    const focus=challenge?'Попробуй написать код по теме «'+lessons[challenge-1].title+'».':'У меня 48 задач по Python. Открой редактор и напиши первый вариант сам.'
+    return {text:focus+' Я проверю результат и подскажу следующий шаг. Можно сразу выбрать вариант посложнее.',challenge,link:['iskra','Открыть задачу']}
+  }
   const after=q.match(/после\s+(?:урока\s+)?(\d+)(?:-?го)?(?:\s+урока)?/)?.[1]
   if(after&&Number(after)>0&&Number(after)<topics.length)return explain(Number(after)+1)
   const number=q.match(/(?:урок(?:а|е|у)?|заняти[ея])\s*(?:№|номер)?\s*(\d+)/)?.[1]??q.match(/(\d+)(?:-?(?:й|го|м))?\s+урок/)?.[1]
@@ -77,7 +94,7 @@ export function answerQuestion(raw:string,lessons:readonly Lesson[],completed:re
       return {lesson:previous,text:topics[previous-1].simpler,suggestions:['Покажи пример','Проверь меня']}
     }
     if(/^(?:а |дай |можно |покажи |давай )*(?:пример|код|пример кода|на примере)[?!. ]*$/.test(q))return explain(previous)
-    if(/^(?:проверь меня|мини.?тест|дай задачу|хочу задание|задай вопрос|задание|давай тест)[?!. ]*$/.test(q)){
+    if(/^(?:проверь меня|мини.?тест|задай вопрос|давай тест)[?!. ]*$/.test(q)){
       return {lesson:previous,text:'Проверь себя по этой теме. На прогресс в курсе это не повлияет.',quiz:true}
     }
     if(/^(?:а )?(дальше|следующ(?:ая тема|ий урок))[?!. ]*$/.test(q)&&previous<topics.length)return explain(previous+1)
@@ -103,17 +120,17 @@ export function answerQuestion(raw:string,lessons:readonly Lesson[],completed:re
   if(typeof intent==='number')return explain(intent)
   switch(intent){
     case 'catalog':return {text:'В каталоге шесть языков. Если только начинаешь, советую Python. Для первого сайта попробуй HTML и CSS.',link:['courses','К каталогу курсов']}
-    case 'start':return {lesson:1,text:'Начни с одной строки. Напечатай сообщение через print(), потом замени текст своим. В первом уроке можно попробовать это в редакторе.',example:true}
+    case 'start':return {lesson:1,text:'Предлагаю разбудить робота сообщением. Для вывода текста в Python есть команда print. Попробуй написать её сам или сначала открой урок.',suggestions:['Покажи пример','Проверь меня']}
     case 'more':{
       const count=lessons.filter(l=>completed.includes(l.id)).length
       const index=lessons.findIndex(l=>!completed.includes(l.id))
-      if(index<0)return {text:'Все '+count+' урока Python пройдены. Попробуй найти и исправить ошибку в чужом коде.',link:['iskra','Открыть задачи с Искрой']}
+      if(index<0)return {text:'Все '+count+' урока Python пройдены. Закрепи темы в 48 самостоятельных задачах или попробуй три разбора ошибок.',link:['iskra','Открыть задачи с Искрой']}
       if(!count)return {text:'Предлагаю начать с первого урока. Покажу, как отправить сообщение экипажу одной командой.',lesson:1,example:true}
       return {text:'Пройдено '+count+' из '+lessons.length+' уроков Python. Следующий шаг — «'+lessons[index].title+'». '+topics[index].simpler,lesson:index+1}
     }
     case 'hello':return {text:'Привет! Я Искра. Объясню тему Python, помогу найти ошибку или предложу задание. Можно вставить текст ошибки прямо сюда.',suggestions:beginner}
     case 'debug':return {text:'Вставь сюда сообщение об ошибке или несколько строк Python. Сохрани отступы. На компьютере новую строку добавит Shift + Enter. Можно начать с примера.',suggestions:['NameError','TypeError','if x > 3\n    print(x)']}
-    case 'games':return {text:'Маяк должен дважды мигнуть на каждую лодку. Для двух лодок программа работает, а для трёх ошибается. Найдёшь причину?',link:['iskra','Решить задачу с маяком']}
+    case 'games':return {text:'Помоги мне вывести экспедицию к космодрому. В 48 задачах ты пишешь и исправляешь код. Если нужна разминка, выбери «Разборы».',link:['iskra','К задачам на Python']}
     case 'island':return {text:'В Тихой бухте подойди к Мире и начни разговор. Передай ей привет через print(). После этого посмотри, какое поручение открылось.',link:['adventure','Отправиться на остров']}
     case 'voyage':return {text:'На «Полярисе» шесть островов и 24 миссии. За каждую программу на Python на карте загорается огонёк. Прогресс общий с курсом.',link:['voyage','К карте «Поляриса»']}
     case 'web':return {text:'HTML задаёт структуру страницы, CSS управляет её видом. В практикуме собери почтовую станцию и сразу увидишь, как меняется страница.',link:['web','Открыть HTML и CSS']}

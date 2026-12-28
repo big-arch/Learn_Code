@@ -48,3 +48,19 @@ test('two quick releases preserve the previous two tabs without extending the ol
   assert.deepEqual(JSON.parse(await readFile(join(dir,'site-previous.json'))),previous)
   assert.deepEqual(JSON.parse(await readFile(join(dir,'site-assets.json'))),current)
 })
+
+test('tabs opened before the three migration releases retain their worker for this transition only',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'arena-transition-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const file=name=>({[name]:createHash('sha256').update(name).digest('hex')})
+  const assets=join(dir,'assets')
+  await mkdir(assets)
+  const worker='python.worker-Legacy01.js'
+  const initial=file(worker)
+  const load=async path=>Buffer.from(path.slice('assets/'.length))
+  assert.equal(await bridgeReleases(dir,{},{},{},load,initial),0)
+  const first=file('index-XZTBv-C4.js')
+  assert.equal(await bridgeReleases(dir,{},{},first,load,initial),2)
+  assert.equal(await readFile(join(assets,worker),'utf8'),worker)
+  assert.deepEqual(JSON.parse(await readFile(join(dir,'site-previous.json'))),{})
+})

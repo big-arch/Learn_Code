@@ -99,12 +99,19 @@
 .tutor-response {color:var(--tutor-ink)}
 .tutor-response button svg {flex:none}
 .tutor-response .tutor-options {margin-top:4px}
-.tutor-lesson,.tutor-sample button {
+.tutor-lesson,.tutor-write,.tutor-sample button {
   display:flex;align-items:center;background:transparent;border:0;gap:9px;min-height:44px;padding:7px 0;
   color:var(--tutor-focus);font-weight:700;font-size:15px;text-align:left;line-height:1.45;
 }
 .tutor-lesson {margin-top:5px}
-.tutor-lesson:hover,.tutor-sample button:hover {text-decoration:underline;text-underline-offset:4px}
+.tutor-write {color:var(--tutor-light)}
+.tutor-lesson:hover,.tutor-write:hover,.tutor-sample button:hover {text-decoration:underline;text-underline-offset:4px}
+.home-tutor>.tutor-options button:nth-child(2) {background:#153637;color:#adfffa;border-color:#386c6e}
+.home-tutor>.tutor-options button:nth-child(2):hover {background:#215252}
+@media(max-width:1220px) {
+  .home-tutor>.tutor-options {display:grid;grid-template-columns:repeat(2,1fr);align-items:stretch}
+  .home-tutor>.tutor-options button {text-align:center;justify-content:center}
+}
 .tutor-sample {margin-top:14px;background:#0e1119;border:1px solid var(--tutor-line);border-radius:16px;padding:3px 15px}
 .tutor-sample pre,.tutor-result:not(:empty) {white-space:pre-wrap;font:15px/1.6 var(--font-mono);padding:10px 0;overflow-wrap:anywhere;color:#ffdfa2;margin:0}
 .tutor-sample code {font:inherit}
@@ -160,7 +167,6 @@
 }
 @media(max-width:375px){
   .tutor-scene {height:auto;aspect-ratio:1.8}
-  .home-tutor>.tutor-options {display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch}
   .home-tutor>.tutor-options button {text-align:center;line-height:1.3}
   .home-tutor[data-chat=true] .tutor-heading h2 {display:block;font-size:17px}
   .home-tutor[data-chat=true] .tutor-heading span {margin:2px 0 0;font-size:12px}

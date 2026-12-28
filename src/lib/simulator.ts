@@ -25,7 +25,14 @@ function explain(line:string,step:PythonStep|undefined,station:Station|null,chan
   if(!step)return 'Показаны значения в конце программы.'
   if(station==='input')return 'Функция input() возвращает строку. Проверь тип сохранённого значения.'
   if(station==='output')return 'Новый текст появился в выводе программы.'
-  if(/^\s*(for|while)\b/.test(line))return 'Условие цикла определяет, будет ли ещё один повтор.'
+  if(/^\s*for\b/.test(line)){
+    const name=line.match(/^\s*for\s+(\w+)\s+in\b/)?.[1]
+    if(change&&change.value.name===name&&change.change!=='removed'){
+      return 'Цикл for взял следующий элемент. Теперь '+name+' = '+change.value.value+'.'
+    }
+    return 'Цикл for запрашивает следующий элемент. Если элементы закончились, Python выйдет из цикла.'
+  }
+  if(/^\s*while\b/.test(line))return 'Цикл while проверяет условие перед каждым повтором. При False он завершится.'
   if(/^\s*(if|elif)\b/.test(line))return 'Посмотри на следующую строку, чтобы узнать, какую ветку выбрал Python.'
   if(/^\s*return\b/.test(line))return 'Функция возвращает результат к месту вызова.'
   if(/^\s*def\b/.test(line))return 'Python запомнил функцию. Её команды выполнятся при вызове.'

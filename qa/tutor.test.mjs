@@ -64,6 +64,23 @@ test('progress suggestions choose an actual gap, special cases keep progress unt
     assert.equal(ask(prompt).link?.[0],id,prompt)
   }
 })
+test('practice requests lead to independent work without giving away the code',()=>{
+  for(const [text,prev,lesson] of [['Дай задачу',undefined,undefined],['дай задание',9,9],['Хочу задачу на циклы',1,9],['дай упражнение на функции',undefined,16],['задание по уроку 24',undefined,24],['хочу сам написать код',4,4]]){
+    const a=ask(text,prev)
+    assert.equal(a.link?.[0],'iskra',text)
+    assert.equal(a.challenge,lesson,text)
+    assert.ok(!a.example&&!a.source&&!a.quiz)
+  }
+})
+test('confusion about completed examples gets directions to the blank editor',()=>{
+  for(const q of ['как пользоваться Искрой?', 'всё уже сделано','там мало и все сделанно уже','Где писать код?','Мало заданий']){
+    const a=ask(q,4)
+    assert.equal(a.link?.[0],'iskra')
+    assert.match(a.text,/48 задач/)
+    assert.match(a.text,/Запустить код/)
+    assert.ok(!a.example&&!a.source&&!a.challenge)
+  }
+})
 test('the assistant neither guesses an out-of-course answer nor includes the solution',()=>{
   for(const prompt of ['погода завтра','что такое жизнь','кто такой Пушкин','zzzzz','где находится Париж','машина','какой сегодня день','как я могу заработать деньги']){
     const a=ask(prompt)

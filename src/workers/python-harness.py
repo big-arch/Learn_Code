@@ -103,14 +103,23 @@ def _arena_run(raw):
                     sys.settrace(previous_trace)
             result["output"] = output.getvalue()
             result["variables"] = snapshot(namespace)
-            def rerun(overrides):
+            def probe(overrides, stdin=""):
+                # Each additional case gets fresh input, globals and captured output.
+                # Do not mix the checks into the student's trace or main console.
                 tree = ast.parse(request["code"])
-                tree.body = [node for node in tree.body if not (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in overrides for t in node.targets))]
-                values = dict(overrides)
-                with contextlib.redirect_stdout(LimitedOutput()):
+                tree.body = [node for node in tree.body if not (
+                    isinstance(node, (ast.Assign, ast.AnnAssign)) and
+                    any(isinstance(t, ast.Name) and t.id in overrides
+                        for t in (node.targets if isinstance(node, ast.Assign) else [node.target]))
+                )]
+                stream = iter(stdin.splitlines())
+                values = {"__name__": "__main__", "input": lambda prompt="": next(stream), **overrides}
+                console = LimitedOutput()
+                with contextlib.redirect_stdout(console), contextlib.redirect_stderr(console):
                     exec(compile(ast.fix_missing_locations(tree), "<проверка>", "exec"), values)
-                return values
-            namespace.update({"__output__": result["output"], "__source__": request["code"], "ast": ast, "__rerun__": rerun})
+                return values, console.getvalue().rstrip("\r\n")
+            namespace.update({"__output__": result["output"], "__source__": request["code"], "ast": ast,
+                              "__rerun__": lambda overrides: probe(overrides)[0], "__probe__": probe})
             for check in request.get("checks", []):
                 try:
                     with contextlib.redirect_stdout(LimitedOutput()):

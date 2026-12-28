@@ -18,6 +18,25 @@ const backend=()=>{
 }
 const complete=(s,id)=>({...s,completed:[...s.completed,id],completedAt:{...s.completedAt,[id]:new Date().toISOString()}})
 
+test('Iskra awards merge once across devices and drafts stay independent from the course',async()=>{
+ const b=backend()
+ const a=new CloudProgressStore('iskra',b.call,memory()),c=new CloudProgressStore('iskra',b.call,memory())
+ const first='iskra-v1-01',last='iskra-v1-24-b'
+ try{
+  await a.sync();await c.sync()
+  a.change(s=>({...complete(s,first),drafts:{[first]:'print("Искра, проснись!")'}}))
+  c.change(s=>({...complete(complete(s,first),last),drafts:{[last]:'import json'}}))
+  await a.sync();await c.sync();await a.sync()
+  for(const store of [a,c]){
+   const {progress,conflicts}=store.getSnapshot()
+   assert.deepEqual([...progress.completed].sort(),[first,last])
+   assert.deepEqual(progress.drafts,{[first]:'print("Искра, проснись!")',[last]:'import json'})
+   assert.equal(progress.xp,50)
+   assert.deepEqual(conflicts,{})
+  }
+ }finally{a.dispose();c.dispose()}
+})
+
 test('learning evidence, reviews and drafts merge across devices; reset clears evidence',async()=>{
  const b=backend(),a=new CloudProgressStore('green',b.call,memory()),c=new CloudProgressStore('green',b.call,memory()),left=randomUUID(),right=randomUUID()
  const event={lesson:'greenhouse-v1-01',version:1,kind:'attempt',variant:'lesson',passed:true,helped:false,at:new Date().toISOString()}

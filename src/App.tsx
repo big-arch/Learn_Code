@@ -14,7 +14,7 @@ import type { PracticeTrack } from './lib/practice'
 import type { Course, LanguageId, ViewId } from './types'
 const VoyageView=lazy(()=>import('./views/VoyageView').then(m=>({default:m.VoyageView})))
 const CodeDetective=lazy(()=>import('./views/CodeDetective').then(m=>({default:m.CodeDetective})))
-const Iskra=lazy(()=>import('./views/iskra/Iskra'))
+const Iskra=lazy(()=>import('./views/iskra/IskraPractice'))
 const GameLab=lazy(()=>import('./views/GameLab').then(m=>({default:m.GameLab})))
 const AdventureView=lazy(()=>import('./views/AdventureView').then(m=>({default:m.AdventureView})))
 const Arena=lazy(()=>import('./components/Arena').then(m=>({default:m.Arena})))
@@ -52,6 +52,7 @@ function AppContent() {
   const [voyage,setVoyage]=useState<{chapter:number|null;signal:boolean}>({chapter:null,signal:false})
   const [voyageLesson,setVoyageLesson]=useState<number|null>(null)
   const [caseNumber,setCaseNumber]=useState(0)
+  const [iskraLesson,setIskraLesson]=useState<number>()
   const [arenaStart,setArenaStart]=useState<number|null>(null)
   const [activeCourseId, setActiveCourseId] = useState<LanguageId>('python')
   const [detailCourse, setDetailCourse] = useState<Course | null>(null)
@@ -92,6 +93,7 @@ function AppContent() {
 
   const navigate = useCallback((nextView: ViewId) => {
     setVoyageLesson(null)
+    setIskraLesson(undefined)
     if(nextView==='voyage')setVoyage({chapter:null,signal:false})
     if(nextView==='detective')setCaseNumber(0)
     if (nextView !== 'python') {setPythonLesson(null);setPythonStart(null)}
@@ -131,13 +133,13 @@ function AppContent() {
     <AppShell view={view} onNavigate={navigate} onOpenPalette={() => setPaletteOpen(true)}>
       <SectionBoundary key={view} home={view==='home'?undefined:()=>navigate('home')}>
       <Suspense fallback={<div className="loading-screen" role="status">Открываем раздел…</div>}>
-      {view === 'home' && <StudioHome onGreenhouse={(index=0,review=false)=>{setGreenStart({index,review});navigate('greenhouse')}} onNavigate={navigate} onPython={(lesson) => {setPythonStart(null); setPythonLesson(lesson ?? null); navigate('python') }} onExpedition={i=>{setOrbitStart(i??null);navigate('expedition')}} onStartMission={startMission} onPractice={track=>{setPracticeTrack(track);navigate('practice')}} />}
+      {view === 'home' && <StudioHome onIskra={lesson=>{navigate('iskra');setIskraLesson(lesson)}} onGreenhouse={(index=0,review=false)=>{setGreenStart({index,review});navigate('greenhouse')}} onNavigate={navigate} onPython={(lesson) => {setPythonStart(null); setPythonLesson(lesson ?? null); navigate('python') }} onExpedition={i=>{setOrbitStart(i??null);navigate('expedition')}} onStartMission={startMission} onPractice={track=>{setPracticeTrack(track);navigate('practice')}} />}
       {view === 'expedition' && <Suspense fallback={<div className="loading-screen" role="status">Загружаем орбитальную почту…</div>}><PracticeExpedition startLesson={orbitStart} onBack={()=>navigate('home')}/></Suspense>}
       {view==='voyage' && (voyageLesson===null
         ?<VoyageView initialChapter={voyage.chapter} signal={voyage.signal} onLesson={sail} onDetective={investigate} onIsland={()=>navigate('adventure')}/>
         :<PythonView key={'polaris-'+lessonRequest} campaign startLesson={voyageLesson} onChart={chart} onDetective={investigate}/>)}
       {view==='detective' && <CodeDetective initialCase={caseNumber} onClose={i=>chart(i)}/>}
-      {view==='iskra' && <Iskra onPractice={()=>investigate(0)}/>}
+      {view==='iskra' && <Iskra startLesson={iskraLesson} onLesson={index=>startMission('python',index)} onPractice={()=>investigate(0)}/>}
       {view === 'adventure' && <AdventureView onSignal={()=>chart(null,true)} onCourse={() => { setPythonStart(null); navigate('python') }} />}
       {view === 'python' && <PythonView onChart={chart} key={String(pythonStart)+'-'+String(pythonLesson)+'-'+lessonRequest} onExpedition={()=>navigate('expedition')} startLesson={pythonLesson} startChapter={pythonStart} onGreenhouse={()=>{setGreenStart({index:0,review:false});navigate('greenhouse')}} onAdventure={()=>navigate('adventure')} onPractice={() => { setPracticeTrack('python'); navigate('practice') }} />}
       {view === 'greenhouse' && <Suspense fallback={<div className="loading-screen" role="status">Открываем теплицу…</div>}><GreenhouseView start={greenStart.index} review={greenStart.review} onHome={()=>navigate('home')} onPython={()=>{setPythonStart(1);navigate('python')}}/></Suspense>}
@@ -146,7 +148,7 @@ function AppContent() {
       {view === 'map' && <MapView onStartMission={startMission} />}
       {view === 'games' && <GameLab />}
       {view === 'arena' && <Arena key={activeCourseId+'-'+arenaStart} startIndex={arenaStart} courseId={activeCourseId} onCourseChange={id=>{setActiveCourseId(id);setArenaStart(null)}} onNotify={notify} />}
-      {view === 'progress' && <ProgressView onExpedition={()=>navigate('expedition')} onGreenhouse={(index,review)=>{setGreenStart({index,review});navigate('greenhouse')}} onStartMission={startMission} onGames={() => navigate('games')} onPractice={() => navigate('practice')} />}
+      {view === 'progress' && <ProgressView onIskra={()=>navigate('iskra')} onExpedition={()=>navigate('expedition')} onGreenhouse={(index,review)=>{setGreenStart({index,review});navigate('greenhouse')}} onStartMission={startMission} onGames={() => navigate('games')} onPractice={() => navigate('practice')} />}
       {view === 'research' && <HandbookView onPython={index=>startMission('python',index)} />}
       </Suspense>
       </SectionBoundary>

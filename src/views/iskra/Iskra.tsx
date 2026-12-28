@@ -12,7 +12,7 @@ const labels=['Напарник','Отладчик','Я объясню']
 const roleIcons=[MessageCircle,Bug,GraduationCap]
 const icons=[RadioTower,Telescope,Wind]
 const files=['beacon.py','dome.py','mill.py']
-const start=(id:number)=>({value:cards[id].first,variant:0,tested:false,hint:0,selected:-1,transfer:-1,
+const start=(id:number)=>({value:exercise[id].test,variant:0,tested:false,hint:0,selected:-1,transfer:-1,
   line:0,role:0,cursor:0,notice:'',prompt:'',reveal:false,predict:false,guess:'',entry:'',reply:exercise[id].intro})
 type Progress=ReturnType<typeof start>
 const finished=(s:Progress,id:number)=>s.tested&&cards[id].variants[s.variant].samples.every(a=>a.ok)&&s.selected===exercise[id].correct&&s.transfer===exercise[id].result
@@ -49,14 +49,14 @@ function Output({id,value}:{id:number,value:string}){
  return <span className="display" key={value}><b>{value}</b>
  {id===1?<Open size={18} aria-hidden/>:<span className={'bars unit'+id} aria-hidden>{Array.from({length:Number(value)},(_,i)=><i key={i} style={{animationDelay:Math.min(i*42,700)+'ms'}}/>)}</span>}</span>
 }
-export default function Iskra({onPractice}:{onPractice:()=>void}){
+export default function Iskra({onPractice,onWrite}:{onPractice:()=>void;onWrite:()=>void}){
  const {progress}=useProgress()
  const [list,setList]=useState(restoreBadges)
  const badges=list.map((item,i)=>finished(item,i)?'1':'0').join('')
  useEffect(()=>{
   try {sessionStorage.setItem(badgeKey,badges)} catch { /* only in memory */ }
  },[badges])
- const [id,open]=useState(0)
+ const [id,open]=useState(()=>Math.max(0,list.findIndex((item,i)=>!finished(item,i))))
  const [quiet,mute]=useState(()=>!progress.motion||matchMedia('(prefers-reduced-motion:reduce)').matches)
  const [auto,play]=useState(false)
  const [complete,showComplete]=useState(false)
@@ -186,7 +186,7 @@ export default function Iskra({onPractice}:{onPractice:()=>void}){
  const smallScore=score+' из 3'
  return <div className="iskra-lab">
  <header><div className="top">
-   <div className="iskra-title"><img src={import.meta.env.BASE_URL+'iskra.svg'} width="36" height="36" alt=""/>Искра</div>
+   <div className="iskra-title">Разборы · {score} из 3</div>
    <nav aria-label="Задачи">{menu.map((name,i)=>{const Icon=finished(list[i],i)?Check:icons[i];return <button className={finished(list[i],i)?'done':''} key={name} data-id={'mission-'+i} aria-current={i===id?'page':undefined} onClick={()=>change(i)}><Icon/>{name}</button>})}</nav>
    <div className="tools">
     <button className="about" onClick={()=>info.current?.showModal()} data-id="info" aria-label="Как работает Искра"><Info/>Как играть</button>
@@ -228,7 +228,7 @@ export default function Iskra({onPractice}:{onPractice:()=>void}){
     <div className={'checkline '+(mismatch?'off':'')} aria-live="polite">
       <div><small>Цель</small><Output id={id} value={sample.goal}/></div>
       <div><small>{s.role===1?'Итог запуска':'Вывод'}</small><Output id={id} value={sample.answer}/></div>
-      <span className="badge">{mismatch?<CircleAlert/>:<CheckCircle2/>}{mismatch?'Расхождение':'Совпало'}</span>
+      <span className="badge">{mismatch?<CircleAlert/>:solved?<CheckCircle2/>:<FlaskConical/>}{mismatch?'Расхождение':solved?'Проверено':'Один пример'}</span>
     </div>
     <div className="submit"><button className="circle" title="Начать эту задачу заново" aria-label="Начать эту задачу заново" data-id="reset" onClick={reset}><RotateCcw/></button>
     <span aria-live="polite">{s.tested?count+' из 6 проверок':all?'Подтверди решение':sample.ok?'Проверь другие числа':'Поищи ошибку в строке '+goalLine}</span>
@@ -308,7 +308,7 @@ export default function Iskra({onPractice}:{onPractice:()=>void}){
  <dialog ref={info} aria-labelledby="helpTitle" onClick={e=>{if(e.target===info.current)info.current?.close()}}>
   <article>
   <button className="circle close" onClick={()=>info.current?.close()} aria-label="Закрыть"><X/></button>
-  <div className="tagline"><Sparkles/>КодАрена · Три задачи Python</div>
+  <div className="tagline"><Sparkles/>КодАрена · Три разбора Python</div>
   <h2 id="helpTitle">Искра рядом</h2>
   <ol><li>Поменяй входное число и сравни цель с выводом.</li>
   <li>Замени выражение в рамке и нажми «Проверить все». Для каждой задачи есть шесть тестов.</li>
@@ -319,7 +319,7 @@ export default function Iskra({onPractice}:{onPractice:()=>void}){
   </article>
  </dialog>
  {question&&<Question context={question} onClose={()=>prepare('')}/>}
- {complete&&<Final onPractice={onPractice} close={()=>showComplete(false)} restart={()=>{showComplete(false);setList(cards.map((_,i)=>start(i)));change(0)}}/>}
+ {complete&&<Final onPractice={onPractice} onWrite={onWrite} close={()=>showComplete(false)} restart={()=>{showComplete(false);setList(cards.map((_,i)=>start(i)));change(0)}}/>}
  </div>
 }
 function Question({context,onClose}:{context:string,onClose:()=>void}){
@@ -344,7 +344,7 @@ function Question({context,onClose}:{context:string,onClose:()=>void}){
   </article>
  </dialog>
 }
-function Final({close,restart,onPractice}:{close:()=>void,restart:()=>void,onPractice:()=>void}){
+function Final({close,restart,onPractice,onWrite}:{close:()=>void;restart:()=>void;onPractice:()=>void;onWrite:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal()},[])
  return <dialog aria-labelledby="endTitle" ref={ref} onCancel={close}><article>
@@ -353,6 +353,11 @@ function Final({close,restart,onPractice}:{close:()=>void,restart:()=>void,onPra
   <h2 id="endTitle">Мы справились!</h2>
   <p>Ты исправил три программы, прошёл 18 проверок и объяснил мне три правила.</p>
   {['Проверяй формулу на разных числах.','Проверяй значение точно на границе условия.','Помни, что правая граница range не входит в цикл.'].map((t,i)=><div className="recap" key={i}><CheckCircle2/><span>{t}</span></div>)}
-  <div className="buttons"><button className="primary" onClick={onPractice}>В «Детектив кода» <ArrowRight/></button><button className="chip" onClick={restart}><RotateCcw/>Пройти заново</button></div>
+  <p>Теперь попробуй написать программу сам. Я подготовила 48 задач с подсказками и проверкой твоего кода.</p>
+  <div className="buttons">
+   <button className="primary" onClick={onWrite}>К самостоятельным задачам <ArrowRight/></button>
+   <button className="chip" onClick={onPractice}>В «Детектив кода»</button>
+   <button className="chip" onClick={restart}><RotateCcw/>Пройти заново</button>
+  </div>
  </article></dialog>
 }
